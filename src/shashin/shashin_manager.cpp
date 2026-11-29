@@ -149,40 +149,36 @@ bool ShashinManager::isComplexPosition() const {
         || staticState.pawnsNearPromotion;
 }
 
-// [SC 43-dev-J] Every zone keeps its own type. In 42.3 the three chaos zones were remapped with the
-// ratio depth / rootDepth, but when this function runs rootDepth is still the depth of the previous
-// iteration (setDynamicBaseState() updates it afterwards): at the root the ratio is >= 1 from the
-// second iteration on, so each remapping was a constant. Total chaos keeps its type since 43-dev,
-// Capablanca-Tal since 43-dev-A, Capablanca-Petrosian since 43-dev-J; depth is no longer used.
-ShashinPosition ShashinManager::getResilientShashinRange(ShashinPosition      range,
-                                                         [[maybe_unused]] int depth) {
+ShashinPosition ShashinManager::getResilientShashinRange(ShashinPosition range, int depth) {
+    int rootDepth = state.dynamicBase.rootDepth;
+    if (rootDepth <= 0)
+        return range;
+
+    double             depthRatio  = static_cast<double>(depth) / rootDepth;
+    const StaticState& staticState = state.staticState;
+    bool               complex     = isComplexPosition();
+
     switch (range)
     {
     case ShashinPosition::CAPABLANCA_TAL :
         // [SC 43-dev-A] README table: "Chaos: Capablanca-Tal ... Initiative: playing dictation with
         // active moves and forcing ideas". The zone keeps its own type, like the total chaos below:
         // none of the Capablanca, Tal or Petrosian rules, i.e. the Stockfish search. In 42.3 the
-        // depth ratio depth / rootDepth was >= 1 at the root from the second iteration on, so this
+        // depth ratio computed above was >= 1 at the root from the second iteration on, so this
         // zone was always searched as Capablanca (strategic rules for a quiescent, equal position).
         return range;
 
     case ShashinPosition::CAPABLANCA_PETROSIAN :
-        // [SC 43-dev-J] README table: "Chaos: Capablanca-Petrosian ... Opponent pressure and
-        // initiative: defensive position". The zone keeps its own type, like Capablanca-Tal: none
-        // of the Petrosian rules (isPetrosian() is false, isTactical() only with a king in danger),
-        // but still the reactive ones of isTacticalReactive(), which lists this zone. Up to
-        // 43-dev-I the depth ratio was >= 1 from the second iteration on, so this zone was always
-        // searched as Low Petrosian: more quiet moves before move count pruning, smaller
-        // reductions, Shashin ordering of the quiet moves (its null move rule was redundant: with
-        // the own king in danger the root flags already skip null move). With the opponent view
-        // (C) the same holds for the opponent when the root side is in Capablanca-Tal.
-        return range;
+        if (complex && staticState.stmKingExposed)
+            return (depthRatio <= 0.62) ? ShashinPosition::CAPABLANCA
+                                        : ShashinPosition::LOW_PETROSIAN;
+        return (depthRatio <= 0.60) ? ShashinPosition::CAPABLANCA : ShashinPosition::LOW_PETROSIAN;
 
     case ShashinPosition::TAL_CAPABLANCA_PETROSIAN :
         // [SC 43] README table: "Chaos: Capablanca-Petrosian-Tal ... Total chaos: unclear
         // position, dynamically balanced, with no clear advantage for either side". No style:
-        // the Stockfish search. In 42.3 the depth ratio depth / rootDepth was >= 1 at the root from
-        // the second iteration on (it divides by the depth of the previous iteration), so this
+        // the Stockfish search. In 42.3 the depth ratio computed above was >= 1 at the root from the
+        // second iteration on (it divides by the depth of the previous iteration), so this
         // zone was always searched as Low Petrosian, i.e. as a defensive position.
         return range;
 
