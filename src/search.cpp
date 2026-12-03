@@ -520,7 +520,12 @@ void Search::Worker::start_searching() {
 
     shashinRootAnalysis = threadIdx == rootAnalyst;
 
-    if (shashinRootAnalysis)
+    // [SC 43-dev-N] The static flags of the root (king danger, pawns near promotion, sacrifice,
+    // fortress) on every helper thread, not only on the root analyst, so that with many threads
+    // they weigh on most of the search; the main thread, which drives time management, stays
+    // close to Stockfish 19 as before. The zone updates from the search stay with the root
+    // analyst. With one or two threads nothing changes.
+    if (shashinRootAnalysis || !is_mainthread())
     {
         shashinManager->setStaticState(rootPos);
         shashinManagerOpp->setStaticState(rootPos);  // [SC 43-dev-C]
