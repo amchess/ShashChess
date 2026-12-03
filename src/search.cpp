@@ -520,16 +520,12 @@ void Search::Worker::start_searching() {
 
     shashinRootAnalysis = threadIdx == rootAnalyst;
 
-    if (shashinRootAnalysis)
-    {
-        shashinManager->setStaticState(rootPos);
-        shashinManagerOpp->setStaticState(rootPos);  // [SC 43-dev-C]
-    }
-    else
-    {
-        shashinManager->setNeutralStaticState();
-        shashinManagerOpp->setNeutralStaticState();  // [SC 43-dev-C]
-    }
+    // [SC 43-dev-O] The static flags of the root (king danger, pawns near promotion, sacrifice,
+    // fortress) on every thread, the main one included, so that with many threads they weigh on
+    // the whole search (42.3 and 43 give them to the root analyst only). The zone updates from
+    // the search stay with the root analyst. With one thread nothing changes.
+    shashinManager->setStaticState(rootPos);
+    shashinManagerOpp->setStaticState(rootPos);  // [SC 43-dev-C]
 
     // Non-main threads go directly to iterative_deepening()
     if (!is_mainthread())
