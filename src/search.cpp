@@ -503,24 +503,30 @@ void Search::Worker::start_searching() {
 
     accumulatorStack.reset();
 
-    // [SC] Shashin roles. One thread analyses the root (static state: sacrifices, pawns
-    // near promotion, king danger, fortress, mobility) and follows the WDL zone of its own
+    // [SC] Shashin roles. One thread, the root analyst, follows the WDL zone of its own
     // search: the main thread when it is alone (hard positions, suite), otherwise the
-    // last helper, so that the main thread, which drives time management, keeps a search
-    // close to Stockfish 19. The other threads follow only the WDL zone of the root, as
-    // the helpers of ShashChess 41 (initDynamicRootShashinState in iterative_deepening).
-    // With the static flags on every thread, null move and futility of the whole pool
-    // were driven by the "hot" root flags, true in most game positions.
+    // last helper. The other threads follow only the WDL zone of the root, as the helpers
+    // of ShashChess 41 (initDynamicRootShashinState in iterative_deepening).
+    // [SC 43-dev-N] The static state of the root (sacrifices, pawns near promotion, king
+    // danger, fortress, mobility) goes to the root analyst and to every other helper; the
+    // main thread, which drives time management, stays neutral and keeps a search close to
+    // Stockfish 19. In 42.3 only the root analyst had it, so with 4 threads three threads
+    // of four searched without it: on the 325 with 4 threads the static state on every
+    // helper solved about 13 positions more, almost all with a pawn on its 6th or 7th
+    // rank. In earlier versions, with the static flags on every thread, null move and
+    // futility of the whole pool were driven by the "hot" root flags.
     // With "MCTS by Shashin" the helpers 1..MCTSThreads may run MCTS instead of alpha-beta
     // (and the main thread too, when MCTSThreads >= Threads): if the last helper is one
-    // of them, the main thread analyses the root.
-    usize rootAnalyst = threads.size() - 1;
-    if (bool(options["MCTS by Shashin"]) && rootAnalyst <= usize(int(options["MCTSThreads"])))
+    // of them, the main thread analyses the root. In that mode only the root analyst has
+    // the static state, as in 42.3, which is how the mode was tested.
+    usize      rootAnalyst   = threads.size() - 1;
+    const bool mctsByShashin = bool(options["MCTS by Shashin"]);
+    if (mctsByShashin && rootAnalyst <= usize(int(options["MCTSThreads"])))
         rootAnalyst = 0;
 
     shashinRootAnalysis = threadIdx == rootAnalyst;
 
-    if (shashinRootAnalysis)
+    if (shashinRootAnalysis || (!is_mainthread() && !mctsByShashin))  // [SC 43-dev-N]
     {
         shashinManager->setStaticState(rootPos);
         shashinManagerOpp->setStaticState(rootPos);  // [SC 43-dev-C]
@@ -1807,7 +1813,13 @@ Value Search::Worker::search(
         && !excludedMove && pos.non_pawn_material(us) && ss->ply >= nmpMinPly && beta >= -2000)
     {
         bool skipNullMove = false;
-        bool nodeHot = staticState.kingDanger || staticState.pawnsNearPromotion || isSacrificial;
+        // [SC 43-dev-R] The sacrifice flag alone no longer switches null move off. In game
+        // positions it was the main reason null move was skipped (29.6% of the null moves
+        // Stockfish would try, in the 130 nuggets), while on the 325 the gain of the root
+        // flags came from the pawns near promotion. Pawns near promotion and king danger still
+        // switch it off; the other uses of the sacrifice flag (LMR, small ProbCut, singular
+        // extensions) stay.
+        bool nodeHot = staticState.kingDanger || staticState.pawnsNearPromotion;
 
         if (nodeHot || (isAggressive && staticState.kingDanger && depth < 10))
             skipNullMove = true;
