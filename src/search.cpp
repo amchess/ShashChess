@@ -503,24 +503,36 @@ void Search::Worker::start_searching() {
 
     accumulatorStack.reset();
 
-    // [SC] Shashin roles. One thread analyses the root (static state: sacrifices, pawns
-    // near promotion, king danger, fortress, mobility) and follows the WDL zone of its own
+    // [SC] Shashin roles. One thread, the root analyst, follows the WDL zone of its own
     // search: the main thread when it is alone (hard positions, suite), otherwise the
-    // last helper, so that the main thread, which drives time management, keeps a search
-    // close to Stockfish 19. The other threads follow only the WDL zone of the root, as
-    // the helpers of ShashChess 41 (initDynamicRootShashinState in iterative_deepening).
-    // With the static flags on every thread, null move and futility of the whole pool
-    // were driven by the "hot" root flags, true in most game positions.
+    // last helper. The other threads follow only the WDL zone of the root, as the helpers
+    // of ShashChess 41 (initDynamicRootShashinState in iterative_deepening).
+    // [SC 43-dev-S] The static state of the root (sacrifices, pawns near promotion, king
+    // danger, fortress, mobility) goes to the root analyst and, when a pawn is on its 6th or
+    // 7th rank, to every other helper; the main thread, which drives time management, stays
+    // neutral and keeps a search close to Stockfish 19. On the 325 with 4 threads the static
+    // state on every helper (43-dev-N) solved about 13 positions more, almost all with a pawn
+    // on its 6th or 7th rank. In games it cost depth (2-3 plies below Stockfish 19 at the same
+    // time from move 21 to 60, against 1-2 with the helpers neutral) and a few conversions: so
+    // the other helpers get it only in those positions, and elsewhere stay neutral as in 42.3. In
+    // earlier versions, with the static flags on every thread, null move and futility of the
+    // whole pool were driven by the "hot" root flags.
     // With "MCTS by Shashin" the helpers 1..MCTSThreads may run MCTS instead of alpha-beta
     // (and the main thread too, when MCTSThreads >= Threads): if the last helper is one
-    // of them, the main thread analyses the root.
-    usize rootAnalyst = threads.size() - 1;
-    if (bool(options["MCTS by Shashin"]) && rootAnalyst <= usize(int(options["MCTSThreads"])))
+    // of them, the main thread analyses the root. In that mode only the root analyst has
+    // the static state, as in 42.3, which is how the mode was tested.
+    usize      rootAnalyst   = threads.size() - 1;
+    const bool mctsByShashin = bool(options["MCTS by Shashin"]);
+    if (mctsByShashin && rootAnalyst <= usize(int(options["MCTSThreads"])))
         rootAnalyst = 0;
 
     shashinRootAnalysis = threadIdx == rootAnalyst;
 
-    if (shashinRootAnalysis)
+    // [SC 43-dev-S] Same test as ShashinManager::isPawnNearPromotion(), written here because
+    // that function's cache is refreshed only by setStaticState()
+    const bool rootPawnNearPromotion = (rootPos.pieces(WHITE, PAWN) & (Rank6BB | Rank7BB))
+                                    || (rootPos.pieces(BLACK, PAWN) & (Rank3BB | Rank2BB));
+    if (shashinRootAnalysis || (!is_mainthread() && !mctsByShashin && rootPawnNearPromotion))
     {
         shashinManager->setStaticState(rootPos);
         shashinManagerOpp->setStaticState(rootPos);  // [SC 43-dev-C]
@@ -567,7 +579,17 @@ void Search::Worker::start_searching() {
                 && rootPos.game_ply() / 2 < (int) options["Experience Book Max Moves"])
             {
                 Depth expBookMinDepth = (Depth) options["Experience Book Min Depth"];
-                std::vector<LearningMove*> learningMoves = LD.probe(rootPos.key());
+                std::vector<LearningMove*> learningMoves = LD.probe(learning_key(rootPos));
+                // [SC:learning] Only the moves playable here, before sorting: a move that is not
+                // legal (another position with the same key, or a corrupt entry) could be the
+                // best one, be picked and then discarded, and the book played nothing
+                learningMoves.erase(
+                  std::remove_if(learningMoves.begin(), learningMoves.end(),
+                                 [this](const LearningMove* lm) {
+                                     return std::find(rootMoves.begin(), rootMoves.end(), lm->move)
+                                         == rootMoves.end();
+                                 }),
+                  learningMoves.end());
                 if (!learningMoves.empty())
                 {
                     LD.sortLearningMoves(learningMoves);
@@ -681,7 +703,7 @@ void Search::Worker::start_searching() {
             if (bestThread->completedDepth > 4 && LD.is_enabled() && !LD.is_paused())
             {
                 PersistedLearningMove plm;
-                plm.key                = rootPos.key();
+                plm.key                = learning_key(rootPos);
                 plm.learningMove.depth = bestThread->completedDepth;
                 plm.learningMove.move  = bestThread->rootMoves[0].pv[0];
                 plm.learningMove.score = bestThread->rootMoves[0].score;
@@ -722,7 +744,7 @@ void Search::Worker::start_searching() {
 
                 if (!LD.is_readonly())
                     LD.persist(options);
-                LD.pause(rootPos.key());
+                LD.pause(learning_key(rootPos));
             }
         }
 
@@ -1480,7 +1502,7 @@ Value Search::Worker::search(
         if (excludedMove || !LD.is_enabled() || !useLearning)
             return;
 
-        sibs = LD.probeByMaxDepthAndScore(posKey, learningMove);
+        sibs = LD.probeByMaxDepthAndScore(pos, learningMove);
 
         // The score was learned at the root of its search (ply 0), so it is stored as a TT
         // value: as for the TT, mate and TB distances are converted to this root, and dropped
@@ -1807,7 +1829,13 @@ Value Search::Worker::search(
         && !excludedMove && pos.non_pawn_material(us) && ss->ply >= nmpMinPly && beta >= -2000)
     {
         bool skipNullMove = false;
-        bool nodeHot = staticState.kingDanger || staticState.pawnsNearPromotion || isSacrificial;
+        // [SC 43-dev-R] The sacrifice flag alone no longer switches null move off. In game
+        // positions it was the main reason null move was skipped (29.6% of the null moves
+        // Stockfish would try, in the 130 nuggets), while on the 325 the gain of the root
+        // flags came from the pawns near promotion. Pawns near promotion and king danger still
+        // switch it off; the other uses of the sacrifice flag (LMR, small ProbCut, singular
+        // extensions) stay.
+        bool nodeHot = staticState.kingDanger || staticState.pawnsNearPromotion;
 
         if (nodeHot || (isAggressive && staticState.kingDanger && depth < 10))
             skipNullMove = true;
@@ -2649,7 +2677,7 @@ Value Search::Worker::qsearch(Position& pos, Stack* ss, Value alpha, Value beta)
     if (useLearning && LD.is_enabled())
     {
         const LearningMove* learningMove = nullptr;
-        int                 siblings     = LD.probeByMaxDepthAndScore(posKey, learningMove);
+        int                 siblings     = LD.probeByMaxDepthAndScore(pos, learningMove);
         (void) siblings;
         if (learningMove)
         {

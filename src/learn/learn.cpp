@@ -922,22 +922,30 @@ void LearningData::add_new_learning(Key key, const LearningMove& lm) {
     }
 }
 
-int LearningData::probeByMaxDepthAndScore(Key key, const LearningMove*& learningMove) {
+// [SC:learning] Only the moves legal in 'pos' are considered and counted. A move that is not
+// legal here belongs to another position with the same key, or to a corrupt entry (a move of the
+// other side, written by another engine, was found): before, its value was used as the
+// experience of this position, even for a cutoff
+int LearningData::probeByMaxDepthAndScore(const Position& pos, const LearningMove*& learningMove) {
     const LearningMove* maxDepthMove = nullptr;
     int                 maxDepth     = -1;
     int                 maxScore     = -1;
 
     // Iterate through the range of elements with the given key
-    auto range = HT.equal_range(key);
+    auto range = HT.equal_range(learning_key(pos));
     if (range.first == range.second)
     {
         learningMove = nullptr;
         return 0;
     }
-    const auto siblings = distance(range.first, range.second);
+    int siblings = 0;
     for (auto it = range.first; it != range.second; ++it)
     {
         LearningMove* move = it->second;
+
+        if (!move->move.is_ok() || !pos.pseudo_legal(move->move) || !pos.legal(move->move))
+            continue;
+        ++siblings;
 
         // Check if the current move has a greater depth than the maximum depth found so far
         if (move->depth > maxDepth)
@@ -1037,7 +1045,7 @@ void LearningData::show_exp_info(const Position& pos, bool experienceBook) {
                   << sync_endl;
 
     // A different position may have the same key: only the moves legal here
-    vector<LearningMove*> learningMoves = LD.probe(pos.key());
+    vector<LearningMove*> learningMoves = LD.probe(learning_key(pos));
     const MoveList<LEGAL> legalMoves(pos);
     learningMoves.erase(std::remove_if(learningMoves.begin(), learningMoves.end(),
                                        [&legalMoves](const LearningMove* lm) {
@@ -1074,7 +1082,14 @@ void LearningData::show_exp_info(const Position& pos, bool experienceBook) {
 void LearningData::show_exp(const Position& pos) {
     sync_cout << pos << endl;
     cout << "Experience: ";
-    vector<LearningMove*> learningMoves = LD.probe(pos.key());
+    // [SC:learning] Only the moves legal here, as in show_exp_info()
+    vector<LearningMove*> learningMoves = LD.probe(learning_key(pos));
+    const MoveList<LEGAL> legalMoves(pos);
+    learningMoves.erase(std::remove_if(learningMoves.begin(), learningMoves.end(),
+                                       [&legalMoves](const LearningMove* lm) {
+                                           return !legalMoves.contains(lm->move);
+                                       }),
+                        learningMoves.end());
     if (learningMoves.empty())
     {
         cout << "No experience data found for this position" << sync_endl;

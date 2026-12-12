@@ -1,0 +1,507 @@
+id,fen,bm_uci,am_uci,c0_uci
+ERET1,r1bqk1r1/1p1p1n2/p1n2pN1/2p1b2Q/2P1Pp2/1PN5/PB4PP/R4RK1 w q -,f1f4,,f1f4=10
+ERET2,r1b1r1k1/1pqn1pbp/p2pp1p1/P7/1n1NPP1Q/2NBBR2/1PP3PP/R6K w - -,f4f5,,f4f5=5
+ERET3,5b2/p2k1p2/P3pP1p/n2pP1p1/1p1P2P1/1P1KBN2/7P/8 w - -,f3g5,,f3g5=50
+ERET4,r2r2k1/1p1n1pp1/4pnp1/8/PpBRqP2/1Q2B1P1/1P5P/R5K1 b - -,d7c5,,d7c5=5
+ERET5,2rq1rk1/pb1n1ppN/4p3/1pb5/3P1Pn1/P1N5/1PQ1B1PP/R1B2RK1 b - -,d7e5,,d7e5=5
+ERET6,rnb1kb1r/p4p2/1qp1pn2/1p2N2p/2p1P1p1/2N3B1/PPQ1BPPP/3RK2R w Kkq -,e5g6,,e5g6=50
+ERET7,5rk1/pp1b4/4pqp1/2Ppb2p/1P2p3/4Q2P/P3BPP1/1R3R1K b - -,d5d4,,d5d4=5
+ERET8,r1b2r1k/ppp2ppp/8/4p3/2BPQ3/P3P1K1/1B3PPP/n3q1NR w - -,d4e5 g1f3,,g1f3=5 d4e5=5
+ERET9,1nrq1rk1/p4pp1/bp2pn1p/3p4/2PP1B2/P1PB2N1/4QPPP/1R2R1K1 w - -,e2d2 d3c2,,e2d2=5 d3c2=5
+ERET10,5k2/1rn2p2/3pb1p1/7p/p3PP2/PnNBK2P/3N2P1/1R6 w - -,d2f3,,d2f3=50
+ERET11,8/p2p4/r7/1k6/8/pK5Q/P7/b7 w - -,h3d3,,h3d3=50
+ERET12,r1b1kb1r/1p1n1p2/p3pP1p/q7/3N3p/2N5/P1PQB1PP/1R3R1K b kq -,a5g5,,a5g5=50
+ERET13,3kB3/5K2/7p/3p4/3pn3/4NN2/8/1b4B1 w - -,e3f5,,e3f5=50
+ERET14,1nrrb1k1/1qn1bppp/pp2p3/3pP3/N2P3P/1P1B1NP1/PBR1QPK1/2R5 w - -,d3h7,,d3h7=5
+ERET15,3rr1k1/1pq2b1p/2pp2p1/4bp2/pPPN4/4P1PP/P1QR1PB1/1R4K1 b - -,d8c8 a4a3,,d8c8=5 a4a3=2
+ERET16,2kb4/p7/r1p3p1/p1P2pBp/R2P3P/2K3P1/5P2/8 w - -,g5d8,,g5d8=5
+ERET17,rqn2rk1/pp2b2p/2n2pp1/1N2p3/5P1N/1PP1B3/4Q1PP/R4RK1 w - -,h4g6,,h4g6=5
+ERET18,rnbq1r1k/4p1bP/p3p3/1pn5/8/2Np1N2/PPQ2PP1/R1B1KB1R w KQ -,f3h4,,f3h4=10
+ERET19,r3kb1r/ppnq2pp/2n5/4pp2/1P1PN3/P4N2/4QPPP/R1B1K2R w KQkq -,f3e5,,f3e5=5
+ERET20,b4r1k/6bp/3q1ppN/1p2p3/3nP1Q1/3BB2P/1P3PP1/2R3K1 w - -,c1c8,,c1c8=50
+ERET21,r1k1n2n/8/pP6/5R2/8/1b1B4/4N3/1K5N w - -,b6b7,,b6b7=50
+ERET22,8/6N1/3kNKp1/3p4/4P3/p7/P6b/8 w - -,e4d5,,e4d5=50
+ERET23,r1b1k2r/pp3ppp/1qn1p3/2bn4/8/6P1/PPN1PPBP/RNBQ1RK1 w kq -,a2a3,,a2a3=10 e2e4=1
+ERET24,5rk1/p1p1rpb1/q1Pp2p1/3Pp2p/4Pn2/1R4N1/P1BQ1PPP/R5K1 w - -,g1h1,,g1h1=50 b3b4=21
+ERET25,4kbr1/1b1nqp2/2p1p3/2N4p/1p1PP1pP/1PpQ2B1/4BPP1/r4RK1 w - -,c5b7,,c5b7=5
+ERET26,r1b1kq1r/1p1n2bp/p2p2p1/3PppB1/Q1P1N3/8/PP2BPPP/R4RK1 w kq -,e4c3 f2f4,,e4c3=50 f2f4=50
+ERET27,r4r1k/p1p3bp/2pp2p1/4nb2/N1P4q/1P5P/PBNQ1PP1/R4RK1 b - -,e5f3,,e5f3=50
+ERET28,2b1r3/5pkp/6p1/4P3/QppqPP2/5RPP/6BK/8 b - -,c4c3,,c4c3=50
+ERET29,r2qr1k1/pp2bpp1/2pp3p/4nbN1/2P4P/4BP2/PPPQ2P1/1K1R1B1R w - -,f1e2,,f1e2=50 g2g4=25
+ERET30,r2qr1k1/pp1bbp2/n5p1/2pPp2p/8/P2PP1PP/1P2N1BK/R1BQ1R2 w - -,d5d6,,d5d6=10 e3e4=5 e2c3=5 e2g1=5
+ERET31,8/8/R7/1b4k1/5p2/1B3r2/7P/7K w - -,h2h4,,h2h4=50
+ERET32,rq6/5k2/p3pP1p/3p2p1/6PP/1PB1Q3/2P5/1K6 w - -,e3d3,,e3d3=10
+ERET33,q2B2k1/pb4bp/4p1p1/2p1N3/2PnpP2/PP3B2/6PP/2RQ2K1 b - -,a8d8,,a8d8=5
+ERET34,4rrk1/pp4pp/3p4/3P3b/2PpPp1q/1Q5P/PB4B1/R4RK1 b - -,f8f6,,f8f6=5
+ERET35,r3k2r/4qn2/p1p1b2p/6pB/P1p5/2P5/5PPP/RQ2R1K1 b kq -,e8f8,,e8f8=10
+ERET36,8/1pp5/p3k1pp/8/P1p2PPP/2P2K2/1P3R2/5r2 b - -,,f1f2,
+ERET37,1r3rk1/2qbppbp/3p1np1/nP1P2B1/2p2P2/2N1P2P/1P1NB1P1/R2Q1RK1 b - -,c7b6,,c7b6=5 f8c8=2
+ERET38,8/2pN1k2/p4p1p/Pn1R4/3b4/6Pp/1P3K1P/8 w - -,f2e1,,f2e1=50
+ERET39,5r1k/1p4bp/3p1q2/1NpP1b2/1pP2p2/1Q5P/1P1KBP2/r2RN2R b - -,f4f3,,f4f3=5
+ERET40,r3kb1r/pbq2ppp/1pn1p3/2p1P3/1nP5/1P3NP1/PB1N1PBP/R2Q1RK1 w kq -,a2a3,,a2a3=5
+ERET41,r5k1/1bqp1rpp/p1n1p3/1p4p1/1b2PP2/2NBB1P1/PPPQ4/2KR3R w - -,a2a3,,a2a3=5 h1h3=2
+ERET42,1r4k1/1nq3pp/pp1pp1r1/8/PPP2P2/6P1/5N1P/2RQR1K1 w - -,f4f5,,f4f5=50 f2e4=25
+ERET43,q5k1/p2p2bp/1p1p2r1/2p1np2/6p1/1PP2PP1/P2PQ1KP/4R1NR b - -,a8d5,,a8d5=5
+ERET44,r4rk1/ppp2ppp/1nnb4/8/1P1P3q/PBN1B2P/4bPP1/R2QR1K1 w - -,e1e2,,e1e2=50 c3e2=25 d1e2=25
+ERET45,6r1/6r1/2p1k1pp/p1pbP2q/Pp1p1PpP/1P1P2NR/1KPQ3R/8 b - -,h5f5,,h5f5=50
+ERET46,r1bqr1k1/3n1ppp/p2p1b2/3N1PP1/1p1B1P2/1P6/1PP1Q2P/2KR2R1 w - -,e2e8,,e2e8=5
+ERET47,5rk1/1ppbq1pp/3p3r/pP1PppbB/2P5/P1BP4/5PPP/3QRRK1 b - -,g5c1,,g5c1=10 b7b6=5
+ERET48,8/3P4/1p3b1p/p7/P7/1P3NPP/4p1K1/3k4 w - -,g3g4,,g3g4=10
+ERET49,4r1k1/1r1np3/1pqp1ppB/p7/2b1P1PQ/2P2P2/P3B2R/3R2K1 w - -,h6g5,,h6g5=5 h6g7=2
+ERET50,r1b2rk1/ppp3p1/4p2p/4Qpq1/3P4/2PB4/PPK2PPP/R6R b - -,,g5g2,
+ERET51,2k2Br1/p6b/Pq1r4/1p2p1b1/1Ppp2p1/Q1P3N1/5RPP/R3N1K1 b - -,d6f6,,d6f6=50
+ERET52,8/8/4p1Pk/1rp1K1p1/4P1P1/1nP2Q2/p2b1P2/8 w - -,e5f6,,e5f6=50
+ERET53,2k5/p7/Pp1p1b2/1P1P1p2/2P2P1p/3K3P/5B2/8 w - -,c4c5,,c4c5=50 f2g1=10 f2e1=10 f2e3=10
+ERET54,8/6pp/5k2/1p1r4/4R3/7P/5PP1/5K2 w - -,,f1e2,
+ERET55,3q1r1k/4RPp1/p6p/2pn4/2P5/1P6/P3Q2P/6K1 w - -,e7e8,,e7e8=10
+ERET56,rn2k2r/3pbppp/p3p3/8/Nq1Nn3/4B1P1/PP3P1P/R2Q1RK1 w k -,d4f5,,d4f5=5
+ERET57,N4rk1/pp1b1ppp/n3p1n1/3pP1Q1/1P1N4/8/1PP2PPP/q1B1KB1R b K -,a6b4,,a6b4=5
+ERET58,r3kb1r/pbqp1pp1/1pn1pn1p/8/3PP3/2PB1N2/3N1PPP/R1BQR1K1 w kq -,e4e5 d4d5,,e4e5=10 d4d5=10 c1b2=3 c3c4=3
+ERET59,1r1r2k1/2pq3p/4p3/2Q1Pp2/1PNn1R2/P5P1/5P1P/4R2K b - -,b8b5,,b8b5=10
+ERET60,8/5p1p/3P1k2/p1P2n2/3rp3/1B6/P4R2/6K1 w - -,b3a4,,b3a4=5
+ERET61,4r1k1/1bq2r1p/p2p1np1/3Pppb1/P1P5/1N3P2/1R2B1PP/1Q1R2BK w - -,c4c5,,c4c5=50
+arasan21.1,r2r1k2/p3qpp1/1p1ppn1p/n5B1/P1PNbP2/2P3Q1/4B1PP/4RRK1 w - -,e2g4,,e2g4=5
+arasan21.2,2rr3k/2qnbppp/p1n1p3/1p1pP3/3P1N2/1Q1BBP2/PP3P1P/1KR3R1 w - -,d3h7,,d3h7=5
+arasan21.3,3q1r1k/1b3ppp/p1n5/1p1pPB2/2rP4/P6N/1P2Q1PP/R4RK1 w - -,e2h5,,e2h5=5
+arasan21.4,R4bk1/2Bbp2p/2p2pp1/1rPp4/3P4/4P2P/4BPPK/1q1Q4 w - -,d1a4,,d1a4=50
+arasan21.5,r1r3k1/p3bppp/2bp3Q/q2pP1P1/1p1BP3/8/PPP1B2P/2KR2R1 w - -,e5e6,,e5e6=5
+arasan21.6,b2rk1r1/p3q3/2p5/3nPR2/3P2pp/1R1B2P1/P1Q2P2/6K1 w - -,d3c4,,d3c4=10
+arasan21.7,r2q3r/1p1bbQ2/4p1Bk/3pP3/1n1P1P1p/pP6/Pn4PP/R1B1R1K1 w - -,g2g4,,g2g4=50
+arasan21.8,3r1rk1/q4pp1/n1bNp2p/p7/pn2P1N1/6P1/1P1Q1PBP/2RR2K1 w - -,e4e5 g4h6,,e4e5=50 g4h6=20
+arasan21.9,3q1rk1/pr1b1p1p/1bp2p2/2ppP3/8/2P1BN2/PPQ3PP/R4RK1 w - -,e3h6,,e3h6=5
+arasan21.10,8/5pk1/p4npp/1pPN4/1P2p3/1P4PP/5P2/5K2 w - -,d5f6,,d5f6=50 d5b6=20
+arasan21.11,8/6p1/P1b1pp2/2p1p3/1k4P1/3PP3/1PK5/5B2 w - -,f1g2,,f1g2=10
+arasan21.12,r5n1/p1p1q2k/4b2p/3pB3/3PP1pP/8/PPPQ2P1/5RK1 w - -,d2f4,,d2f4=50
+arasan21.13,2b2rk1/r3q1pp/1nn1p3/3pP1NP/p1pP2Q1/2P1N3/1P1KBP2/R5R1 w - -,g5h7,,g5h7=5
+arasan21.14,rnb3k1/p3qpr1/2p1p3/2NP3p/1pP3p1/3BQ3/P4PP1/4RRK1 w - -,e3d4,,e3d4=5 f2f4=2 c5e4=2 d5e6=2
+arasan21.15,r3r1k1/p3bppp/q1b2n2/5Q2/1p1B4/1BNR4/PPP3PP/2K2R2 w - -,d3g3,,d3g3=50
+arasan21.16,2bq1rk1/rpb2p2/2p1p1p1/p1N3Np/P2P1P1P/1Q2R1P1/1P3P2/3R2K1 w - -,f4f5,,f4f5=50
+arasan21.17,1q6/6k1/5Np1/1r4Pp/2p4P/2Nrb3/PP6/KR5Q b - -,e3d4,,e3d4=5
+arasan21.18,r4rkq/1ppb4/3P2n1/1N1Pp3/P3Pbn1/3B1NP1/1P2QB2/R4RK1 b - -,f8f7,,f8f7=5
+arasan21.19,r2q1rk1/ppp2p2/3p1np1/4pNQ1/4P1pP/1PPP4/1P3P2/R3K1R1 w Q -,g5h6,,g5h6=50
+arasan21.20,1qb2rk1/3p1pp1/1p6/1pbBp3/r5p1/3QB3/PPP2P1P/2KR2R1 w - -,b2b3,,b2b3=5
+arasan21.21,r1b2q1k/2Qn1p1p/1p1Rpp2/p6B/4P2P/6N1/P4PP1/6K1 w - -,e4e5,,e4e5=5
+arasan21.22,1q3r1k/6b1/B6p/2P5/1P1p2pQ/P3r3/6P1/1R1R2K1 b - -,g4g3,,g4g3=50
+arasan21.23,r4rk1/p4ppp/qp2p3/b5B1/n1R5/5N2/PP2QPPP/1R4K1 w - -,g5f6,,g5f6=50 f3d4=20 g5h6=20
+arasan21.24,2r2rkb/1Q1b3p/p2p3q/2PPnp2/1P2p1p1/2N5/P3BPPB/4RRK1 b - -,e4e3,,e4e3=50 c8e8=20 f5f4=20 c8d8=20
+arasan21.25,rn1qr1k1/1p2bppp/p3p3/3pP3/P2P1B2/2RB1Q1P/1P3PP1/R5K1 w - -,d3h7,,d3h7=10
+arasan21.26,1k4rr/p1pq2b1/1p6/1P1pp1p1/6n1/2PP2QN/PN1BP1B1/5RK1 b - -,e5e4,,e5e4=50
+arasan21.27,1n3rk1/3rbppp/p2p4/4pP2/Ppq1P3/1N2B3/1PP3PP/R2Q1R1K w - -,f5f6,,f5f6=50
+arasan21.28,8/2p1k3/3p3p/2PP1pp1/1P1K1P2/6P1/8/8 w - -,g3g4,,g3g4=5
+arasan21.29,r1b2rk1/pp2bppp/3p4/q7/3BN1n1/1B3Q2/PPP3PP/R4RK1 w - -,f3f7,,f3f7=50
+arasan21.30,r1b1rk2/p1pq2p1/1p1b1p1p/n2P4/2P1NP2/P2B1R2/1BQ3PP/R6K w - -,e4f6,,e4f6=10 a1g1=4 f3g3=4 a1f1=4
+arasan21.31,1rbq1rk1/p5bp/3p2p1/2pP4/1p1n1BP1/3P3P/PP2N1B1/1R1Q1RK1 b - -,c8g4,,c8g4=50
+arasan21.32,7b/8/kq6/8/8/1N2R3/K2P4/8 w - -,b3d4,,b3d4=50
+arasan21.33,q3nrk1/4bppp/3p4/r3nPP1/4P2P/NpQ1B3/1P4B1/1K1R3R b - -,e8c7,,e8c7=5
+arasan21.34,2r5/8/6k1/P1p3p1/2R5/1P1q4/1K4Q1/8 w - -,a5a6,,a5a6=50
+arasan21.35,8/3R1P2/1ppP1p2/3r4/8/K7/p4k2/8 w - -,a3b2,,a3b2=10
+arasan21.36,5rk1/pp3ppp/3q4/8/2Pp2b1/P5Pn/PBQPr1BP/4RR1K b - -,e2g2,,e2g2=50
+arasan21.37,r1b2rk1/pp1p2pR/8/1pb2p2/5N2/7Q/qPPB1PPP/6K1 w - -,g2g3,,g2g3=50
+arasan21.38,8/2k5/1p6/pP6/P7/2PN1B1p/4K3/1r6 b - -,b1a1,,b1a1=50
+arasan21.39,2k2b1r/p4p2/4pP2/2pbP3/1pp1NB1P/6P1/qP3PB1/3RR1K1 w - -,d1d5,,d1d5=5
+arasan21.40,3r2k1/pb3Np1/4pq1p/2pp1n2/3P4/1PQ5/P4PPP/R2R2K1 b - -,f5d4,,f5d4=50
+arasan21.41,r1r2k2/pp2bpp1/2bppn1p/6B1/2qNPPPP/2N5/PPPQ4/1K1RR3 w - -,f4f5,,f4f5=5
+arasan21.42,3qb1k1/5rb1/r3p1Np/1n1pP2P/p1pB1PQ1/2P5/R1B4K/6R1 w - -,d4c5,,d4c5=5
+arasan21.43,3q1k2/p4pb1/3Pp3/p3P3/r6p/2QB3P/3B1P2/6K1 w - -,d3b5,,d3b5=5
+arasan21.44,r4r1k/ppqbn1pp/3b1p2/2pP3B/2P4N/7P/P2B1PP1/1R1QR1K1 w - -,e1e7,,e1e7=5
+arasan21.45,1r4k1/1q3pp1/r3b2p/p2N4/3R4/QP3P2/2P3PP/1K1R4 w - -,d5f6,,d5f6=5
+arasan21.46,r2q1r2/1bp1npk1/3p1p1p/p3p2Q/P3P2N/1BpPP3/1P1N2PP/5RK1 w - -,f1f3,,f1f3=10
+arasan21.47,5k2/2N2p2/1p1p1nr1/p2P4/P1P3Pb/1P2Q3/1q6/3B1RK1 b - -,b6b5,,b6b5=5
+arasan21.48,rn3rk1/pp1q3p/4p1B1/2p5/3N1b2/4B3/PPQ2PPP/3R2K1 w - -,d4f5,,d4f5=10
+arasan21.49,rr5k/1q2pPbp/3p2p1/PbpP4/1nB1nP1Q/1NB5/1P4PP/R4R1K w - -,f4f5,,f4f5=50
+arasan21.50,r4rk1/pp1qbppp/1n6/6R1/P1pP4/5Q1P/2B2PP1/2B2RK1 w - -,g5g7,,g5g7=5
+arasan21.51,1r4k1/p7/2P1n1pp/5p2/2QPqP2/PN2p3/5P1P/4RK2 b - -,b8c8,,b8c8=5
+arasan21.52,1qrrbbk1/1p1nnppp/p3p3/4P3/2P5/1PN1N3/PB2Q1PP/1B2RR1K w - -,b1h7,,b1h7=10
+arasan21.53,2r1rb1k/ppq2pp1/4b2p/3pP2Q/5B2/2PB2R1/P4PPP/1R4K1 w - -,g3g7,,g3g7=5
+arasan21.54,6k1/p4qp1/1p3r1p/2pPp1p1/1PP1PnP1/2P1KR1P/1B6/7Q b - -,h6h5,,h6h5=5 a7a5=1 a7a6=1 f7b7=1
+arasan21.55,3q4/6kp/p1pp1pn1/Pr6/3PN1PP/8/5Q2/4R1K1 b - -,h7h5,,h7h5=50
+arasan21.56,rn2r1k1/ppq1pp1p/2b2bp1/8/2BNPP1B/2P4P/P1Q3P1/1R3RK1 w - -,c4f7,,c4f7=10
+arasan21.57,r3r2k/1pq2pp1/4b2p/3pP3/p1nB3P/P2B1RQ1/1PP3P1/3R3K w - -,f3f6,,f3f6=50
+arasan21.58,r3brk1/2q1bp1p/pnn3p1/1p1pP1N1/3P4/3B2P1/PP1QNR1P/R1B3K1 w - -,g5h7,,g5h7=10
+arasan21.59,rq3rk1/1b1n1ppp/ppn1p3/3pP3/5B2/2NBP2P/PP2QPP1/2RR2K1 w - -,c3d5,,c3d5=5
+arasan21.60,1r3rk1/3bbppp/1qn2P2/p2pP1P1/3P4/2PB1N2/6K1/qNBQ1R2 w - -,d3h7,,d3h7=50
+arasan21.61,1r2r1k1/2R2p2/1N1Rp2p/p2b3P/4pPP1/8/P4K2/8 w - -,g4g5,,g4g5=5
+arasan21.62,8/2k2Bp1/2n5/p1P4p/4pPn1/P3PqPb/1r1BQ2P/2R1K1R1 b - -,c6e5,,c6e5=5
+arasan21.63,1r1q2k1/2r3bp/B2p1np1/3P1p2/R1P1pP2/4B2P/P5PK/3Q1R2 b - -,f6g4,,f6g4=5
+arasan21.64,2r1rnk1/1p2pp1p/p1np2p1/q4PP1/3NP2Q/4B2R/PPP4P/3R3K w - -,b2b4,,b2b4=5
+arasan21.65,2b2qk1/1r4pp/2p1p3/p2n1PPB/2p4P/2p5/P4Q2/4RRK1 w - -,f2g3,,f2g3=5 a2a3=2
+arasan21.66,1r3rk1/4bpp1/p3p2p/q1PpPn2/bn3Q1P/1PN1BN2/2P1BPP1/1KR2R2 b - -,a4b3,,a4b3=10 g7g5=4
+arasan21.67,r2q1rk1/pb1nbp1p/1pp1pp2/8/2BPN2P/5N2/PPP1QPP1/2KR3R w - -,f3g5,,f3g5=10 c1b1=4
+arasan21.68,8/8/4b1p1/2Bp3p/5P1P/1pK1Pk2/8/8 b - -,g6g5 d5d4,,g6g5=15 d5d4=50
+arasan21.69,8/5p2/3p2p1/1bk4p/p2pBNnP/P5P1/1P3P2/4K3 b - -,d4d3,,d4d3=20 g4e5=50
+arasan21.70,6k1/1bq1bpp1/p6p/2p1pP2/1rP1P1P1/2NQ4/2P4P/K2RR3 b - -,b7d5,,b7d5=50
+arasan21.71,3q4/4k3/1p1b1p1r/p2Q4/3B1p1p/7P/1P4P1/3R3K w - -,b2b4,,b2b4=50
+arasan21.72,4rb1k/6pp/NR3p2/P2Pp2q/6bP/4BnP1/5PK1/2R2Q2 b - -,h5f5,,h5f5=50
+arasan21.73,r7/ppp3kp/2bn4/4qp2/2B1pR2/2P1Q2P/P5P1/5RK1 w - -,f4f5,,f4f5=5
+arasan21.74,1r6/r6k/2np2p1/2pNp1qp/1pP1Pp1b/1P1P1P2/1B3P2/1Q1R1K1R b - -,h4f2,,h4f2=5
+arasan21.75,1nr3k1/q4rpp/1p1p1n2/3Pp3/1PQ1P1b1/4B1P1/2R2NBP/2R3K1 w - -,c4c8,,c4c8=5
+arasan21.76,r1r3k1/1ppn2bp/p1q1p1p1/3pP3/3PB1P1/PQ3NP1/3N4/2BK3R w - -,f3g5,,f3g5=50
+arasan21.77,1rr1b1k1/1pq1bp2/p2p1np1/4p3/P2BP3/2NB2Q1/1PP3PP/4RR1K w - -,f1f6,,f1f6=5 d4a7=2
+arasan21.78,r1r3k1/1q3p1p/4p1pP/1bnpP1P1/pp1Q1P2/1P6/P1PR1N2/1K3B1R b - -,a4b3,,a4b3=50
+arasan21.79,3r1r1k/pp5p/4b1pb/6q1/3P4/4p1BP/PP2Q1PK/3RRB2 b - -,g5g3,,g5g3=5
+arasan21.80,8/2R5/3p4/3P4/3k3P/2p3K1/1r4P1/8 w - -,g3f3,,g3f3=5
+arasan21.81,2kr3r/pp4pp/4pp2/2pq4/P1Nn4/4Q3/KP2B1PP/2RR4 b - -,,d5g2,
+arasan21.82,5r2/1p4k1/pP1pP1pp/2rP2q1/4Qp2/3Bb3/P5PP/4RR1K w - -,f1f3,,f1f3=50 e6e7=20
+arasan21.83,r4nk1/2pq1ppp/3p4/p3pNPQ/4P3/2PP1RP1/Pr3PK1/7R w - -,f5e3,,f5e3=5
+arasan21.84,r1q2rk1/1b2bppp/p1p1p3/4B3/PP6/3B3P/2P1QPP1/R2R2K1 w - -,d3h7,,d3h7=50
+arasan21.85,r2qrb1k/1p1b2p1/p2ppn1p/8/3NP3/1BN5/PPP3QP/1K3RR1 w - -,e4e5,,e4e5=50 d4f3=20
+arasan21.86,8/5rk1/p3Q1pp/1p1P1p1b/2p1Pq1P/P4P2/1PKN4/5R2 w - -,d5d6,,d5d6=5
+arasan21.87,3r1rk1/1b2bpp1/2n1p2p/qp1n2N1/4N3/P3P3/1BB1QPPP/2R2RK1 w - -,e2h5,,e2h5=5
+arasan21.88,3R4/pp2r1pk/q1p3bp/2P2r2/PP6/2Q3P1/6BP/5RK1 w - -,f1f5,,f1f5=5
+arasan21.89,r3k3/1p4p1/1Bb1Bp1p/P1p1bP1P/2Pp2P1/3P4/5K2/4R3 w - -,g4g5,,g4g5=10
+arasan21.90,1r1rb1k1/5ppp/4p3/1p1p3P/1q2P2Q/pN3P2/PPP4P/1K1R2R1 w - -,g1g7,,g1g7=100
+arasan21.91,1r1q1rk1/4bp1p/n3p3/pbNpP1PB/5P2/1P2B1K1/1P1Q4/2RR4 w - -,c5e4,,c5e4=5
+arasan21.92,r1bq1rk1/pp2bppp/1n2p3/3pP3/8/2RBBN2/PP2QPPP/2R3K1 w - -,d3h7,,d3h7=5
+arasan21.93,r1b2rk1/1pq1nppp/pbn1p3/8/3N4/3BBN2/PPP1QPPP/3R1RK1 w - -,d3h7,,d3h7=5
+arasan21.94,3r1rk1/1b2qp1p/1p3np1/1N1p4/6n1/2NBP1K1/PBQ2PP1/3RR3 b - -,d5d4,,d5d4=5
+arasan21.95,4r3/4r3/1ppqpnk1/p3Rp1p/P2P1R1Q/2PB2P1/1P3P2/6K1 w - -,d3f5,,d3f5=10 f4f3=4
+arasan21.96,5r2/3rkp2/2R2p2/p2Bb2Q/1p2P2P/4q1P1/Pp6/1K1R4 b - -,b4b3,,b4b3=50
+arasan21.97,r3r1k1/4qp1p/4p1p1/p2pP3/2pN1PP1/8/3Q3P/2R2R1K w - -,f4f5,,f4f5=50
+arasan21.98,6k1/5r1p/1p2Q1p1/p7/P1P2P2/2K1R1P1/2N2qb1/8 w - -,e6d6 e6e8,,e6e8=50 e6d6=30
+arasan21.99,2r1k2r/pp1bb1pp/6n1/3Q1p2/1B1N4/P7/1q4PP/4RRK1 w k -,b4e7,,b4e7=50
+arasan21.100,2rq1Nk1/pb3pp1/4p3/1p6/3b1Pn1/P1N5/1PQ3PP/R1B2R1K b - -,f7f5,,f7f5=50
+arasan21.101,r1b2rk1/1p4p1/p1n1p3/3p1pB1/NqP3n1/b2BP3/1PQN1P1P/1K4RR w - -,g1g4,,g1g4=5
+arasan21.102,q2rn1k1/1b3p1p/1p4p1/2n1B1P1/r1PN3P/P4P2/4Q1B1/3RR1K1 w - -,e5f6,,e5f6=50 e5h2=17 e2b2=17 e5f4=17
+arasan21.103,r1b3r1/5p1k/p1n2P1p/P1qpp1P1/1p1p4/3P2Q1/BPPB2P1/R4RK1 w - -,g1f2,,g1f2=50
+arasan21.104,r1qr1bk1/2p2pp1/ppn1p2p/8/1PPPN1nP/P4NP1/2Q2PK1/2BRR3 w - -,e4g5,,e4g5=50
+arasan21.105,r1b2r1k/4qp1p/p2ppb1Q/4nP2/1p1NP3/2N5/PPP4P/2KR1BR1 w - -,d4c6,,d4c6=5
+arasan21.106,5rk1/1p3n2/1q2pB2/1P1p1b1p/5Q1P/3p1NP1/5P2/2R3K1 w - -,f3e5,,f3e5=5
+arasan21.107,8/4bBpp/3p4/P6P/2PN2p1/3k1b2/P7/6K1 w - -,h5h6,,h5h6=50
+arasan21.108,5rn1/1p3p1k/r5pp/p1ppPPq1/6N1/1PPP3Q/1P5P/R4R1K w - -,e5e6,,e5e6=5
+arasan21.109,8/k3qrpR/1p1p4/p2QpPp1/P1P1P1K1/1P6/8/8 w - -,b3b4,,b3b4=10 h7h1=4 h7h2=4
+arasan21.110,3r1rk1/pbq1bp1p/1n1Rp1p1/2p1P1N1/4N2P/1P3Q2/PB3PP1/K6R w - -,h4h5,,h4h5=50 f3g3=14
+arasan21.111,rn2r1k1/p4pn1/1p2p3/qPppP1Q1/3P4/2P2N2/2P2PPP/1R3RK1 w - -,f3h4,,f3h4=50 b1d1=5
+arasan21.112,k6r/ppqb4/2n5/4p2r/P2p1P1P/B1pQ2P1/2P3B1/RR4K1 w - -,a4a5,,a4a5=50
+arasan21.113,1rr5/5R2/6k1/3B2P1/1p2P1n1/1PpK4/8/R7 w - -,a1a6,,a1a6=5
+arasan21.114,b1r1r1k1/p2n1p2/1p5p/2qp1Rn1/2P3pN/6P1/P2N1P1P/Q3RBK1 b - -,c5b4,,c5b4=50
+arasan21.115,1q4rk/R1nbp3/1n1p3p/QP1P4/3pPp2/2N2P1P/1P1N3K/5B2 w - -,d2b3,,d2b3=5
+arasan21.116,4rrk1/1bq1pp2/p2p1n1Q/1pn2p1p/4P3/P1N2P2/BPP3PP/2KRR3 w - -,g2g4,,g2g4=10 e1g1=4 e4f5=4
+"Hard-Talkchess-2020.001_?_HTC114, 1",1B1K1k2/4N2p/3pP1pP/6p1/p7/3N2b1/2r2p2/8 w - -,e7c6,,e7c6=50
+"Hard-Talkchess-2020.002_?_HTC114, 2",1B1r4/rp2npkp/2b1pbp1/1qp5/nPN1R3/1P1P1QP1/2P2PBP/5R1K w - -,f3f6,,f3f6=50
+"Hard-Talkchess-2020.003_?_HTC114, 3",1N4K1/1pp1p3/7k/2r3pP/p2pp1P1/P6N/8/2B5 w - -,b8c6,,b8c6=100
+"Hard-Talkchess-2020.007_?_HTC114, 4",1k6/3p4/1B6/4Pp1p/1p5R/1p4p1/pP3n2/K6n w - -,h4h1,,h4h1=50
+"Hard-Talkchess-2020.008_?_HTC114, 5",1nb3rr/2pp3p/p1k2P2/n1q1PN2/P1pR3N/b4PBp/1R2P3/1KQ5 w - -,d4d6,,d4d6=50
+"Hard-Talkchess-2020.010_?_HTC114, 6",1q1r3k/3P1pp1/ppBR1n1p/4Q2P/P4P2/8/5PK1/8 w - -,d6f6,,d6f6=50
+"Hard-Talkchess-2020.011_?_HTC114, 7",1r1q1rk1/1p2b2p/pN6/P1pP1bp1/5p2/2B2Q2/1P4PP/R4RK1 w - -,g2g4,,g2g4=50
+"Hard-Talkchess-2020.013_?_HTC114, 8",1r2kb1r/p5p1/1np1p1N1/3pPnB1/1p1P2B1/qP6/2PQ1P1P/1K1R3R b k -,b6c4,,b6c4=50
+"Hard-Talkchess-2020.014_?_HTC114, 9",1r3r2/4bpkp/1qb1p1p1/3pP1P1/p1pP1Q2/PpP2N1R/1Pn1B2P/3RB2K w - -,f4f6,,f4f6=5
+"Hard-Talkchess-2020.019_?_HTC114, 10",1r3rk1/5p1p/p2pb1p1/3Np1P1/2pRPR2/qP2Q1N1/P1PK3P/8 w - -,g3f5,,g3f5=100
+"Hard-Talkchess-2020.020_?_HTC114, 11",1r4k1/pb3p1p/r1p1p1p1/2p1P3/P1P2P2/1PB5/2K3PP/5R2 w - -,a4a5,,a4a5=50
+"Hard-Talkchess-2020.021_?_HTC114, 12",1r6/4k3/r2p2p1/2pR1p1p/2P1pP1P/pPK1P1P1/P7/1B6 b - -,b8b3,,b8b3=5
+"Hard-Talkchess-2020.023_?_HTC114, 13",1rb1qrk1/2b2pp1/p3pBn1/3pP1Pp/1ppP4/2P1QN2/PP3P1P/R2BR1K1 w - -,f3h4,,f3h4=50
+"Hard-Talkchess-2020.028_?_HTC114, 14",1rbq1r1k/7p/2np2p1/p2N1p2/R1B1PP1b/1PP1N3/8/3Q1K1R w - -,a4a2,,a4a2=10
+"Hard-Talkchess-2020.029_?_HTC114, 15",1rbq1rk1/1p2ppbn/p2p2p1/P1pP4/4P3/2PB1N2/2P3PP/R1B1QRK1 w - -,e4e5,,e4e5=5
+"Hard-Talkchess-2020.031_?_HTC114, 16",2R5/k1p1p1K1/P1p1Pp2/5P2/7P/pB6/2p5/2r5 w - -,c8c7,,c8c7=50
+"Hard-Talkchess-2020.034_?_HTC114, 17",2b1rk2/5p2/p1P5/2p2P2/2p5/7B/P7/2KR4 w - -,f5f6,,f5f6=50
+"Hard-Talkchess-2020.035_?_HTC114, 18",2b3r1/1p1p2pk/2nBp2p/2P1Ppq1/R7/4QBPP/5P2/5K2 w - -,e3g5,,e3g5=50
+"Hard-Talkchess-2020.036_?_HTC114, 19",2bk2r1/5q2/1p2pP1Q/pP1pP1P1/P2P4/8/2RK4/8 w - -,d2c1,,d2c1=50
+"Hard-Talkchess-2020.043_?_HTC114, 20",2q2r1k/p1p1b1pp/br1p1n2/2p1N1BP/Q1P1P3/8/PP1N1PP1/2KR3R w - -,e5g6,,e5g6=50
+"Hard-Talkchess-2020.047_?_HTC114, 21",2r2r1k/qb3p1p/p2p1Np1/np1Pp1P1/2P5/3RP2P/5R2/4Q1K1 w - -,f2f4,,f2f4=50
+"Hard-Talkchess-2020.049_?_HTC114, 22",2r2rk1/1bpR1p2/1pq1pQp1/p3P2p/P1PR3P/5N2/2P2PPK/8 w - -,h2g3,,h2g3=50
+"Hard-Talkchess-2020.050_?_HTC114, 23",2r2rk1/2q2p1p/p1p1nPpQ/3p4/4p1B1/8/PPP3PP/R4R1K w - -,f1f5,,f1f5=50
+"Hard-Talkchess-2020.052_?_HTC114, 24",2r4r/3n1pk1/pq1p1bp1/3B4/1p2P1N1/7P/PP1Q1PK1/3RR3 w - -,d5f7,,d5f7=50
+"Hard-Talkchess-2020.053_?_HTC114, 25",2r5/prkpR1p1/2p1ppK1/P1p1N1B1/P1P1P3/8/8/8 w - -,g5f4,,g5f4=50
+"Hard-Talkchess-2020.054_?_HTC114, 26",3B4/1r2p3/r2p1p2/bkp1P1p1/1p1P1PPp/p1P1K2P/PPB5/8 w - -,c2a4,,c2a4=50
+"Hard-Talkchess-2020.056_?_HTC114, 27",3b2n1/1q3p1k/6pp/np2N3/2bBPN2/1pP4P/4QPP1/1B4K1 w - -,e5g6,,e5g6=50
+"Hard-Talkchess-2020.058_?_HTC114, 28",3k4/4pp2/n2n4/5BN1/3N4/b7/4K3/8 w - -,g5f7,,g5f7=50
+"Hard-Talkchess-2020.061_?_HTC114, 29",3q1r1k/6rp/3p4/P2Pbp1Q/N3Pp1n/2P5/P1B2RPP/R6K b - -,f4f3,,f4f3=5
+"Hard-Talkchess-2020.065_?_HTC114, 30",3rqbk1/2p3p1/b6p/Q1p5/2N1PP2/1P1P2P1/2P4P/5R1K b - -,a6c8,,a6c8=50
+"Hard-Talkchess-2020.066_?_HTC114, 31",4B3/1Pb4p/8/4p1k1/3p1p2/5K2/2P5/8 b - -,e5e4,,e5e4=5
+"Hard-Talkchess-2020.067_?_HTC114, 32",4K1k1/8/1p5p/1Pp3b1/8/1P3P2/P1B2P2/8 w - -,f3f4,,f3f4=100
+"Hard-Talkchess-2020.068_?_HTC114, 33",4K2k/1pQp3p/1R4p1/1P4P1/8/3P3P/1q3r2/8 w - -,c7d8,,c7d8=50
+"Hard-Talkchess-2020.070_?_HTC114, 34",4b1k1/P4pPp/1R3P1P/2r5/8/1P6/1K6/8 w - -,a7a8b,,a7a8b=50
+"Hard-Talkchess-2020.074_?_HTC114, 35",4k1br/1K1p1n1r/2p2pN1/P2p1N2/2P3pP/5B2/P2P4/8 w - -,b7c8,,b7c8=100
+"Hard-Talkchess-2020.078_?_HTC114, 36",4q1kr/p6p/1prQPppB/4n3/4P3/2P5/PP2B2P/R5K1 w - -,d6e5,,d6e5=10
+"Hard-Talkchess-2020.081_?_HTC114, 37",4r1rk/p3qpp1/1pnp1n1p/5P2/P1PPP3/4Q2P/2BB2R1/6RK w - -,g2g7,,g2g7=50
+"Hard-Talkchess-2020.083_?_HTC114, 38",5k2/8/pppppppp/8/PPPPPPPP/8/8/5K2 w - -,d4d5,,d4d5=50
+"Hard-Talkchess-2020.087_?_HTC114, 39",5nr1/2Pp2pk/3Pp1p1/4P1P1/6P1/5K2/8/7n w - -,c7c8n,,c7c8n=50
+"Hard-Talkchess-2020.089_?_HTC114, 40",5rk1/pp3p1p/7b/2pR4/8/2P4P/P1PNr1P1/2K4R b - -,e2d2,,e2d2=50
+"Hard-Talkchess-2020.090_?_HTC114, 41",6R1/8/2pB3k/2P4p/5p1q/5P2/4P1K1/8 w - -,d6f8,,d6f8=50
+"Hard-Talkchess-2020.091_?_HTC114, 42",6br/1KNp1n1r/2p2p2/P1ppRP2/1kP3pP/3PBB2/PN1P4/8 w - -,e3c5,,e3c5=100
+"Hard-Talkchess-2020.093_?_HTC114, 43",6k1/1qr1p2p/ppN5/3p1N2/6p1/1P1P2Pp/PP2PP1P/2RK4 w - -,c6e7,,c6e7=100
+"Hard-Talkchess-2020.094_?_HTC114, 44",6k1/8/1pK4p/bPp5/8/1P6/P1B2P2/8 w - -,b3b4,,b3b4=100
+"Hard-Talkchess-2020.095_?_HTC114, 45",6k1/p7/8/4B3/Pp3p1P/qP5P/P1Rb2K1/8 w - -,g2f3,,g2f3=50
+"Hard-Talkchess-2020.096_?_HTC114, 46",6k1/ppn2p2/8/2P2P1p/1P2K3/2N5/P7/8 w - -,c3d5,,c3d5=50
+"Hard-Talkchess-2020.099_?_HTC114, 47",7k/4PBNp/7P/2p5/2P5/2rq2Pp/1P3P1K/8 b - -,d3g3,,d3g3=50
+"Hard-Talkchess-2020.101_?_HTC114, 48",7k/pp2Np1p/2p2P1N/5pP1/7K/P4n2/1q3Q2/5n2 w - -,h4h5,,h4h5=50
+"Hard-Talkchess-2020.103_?_HTC114, 49",8/1B3b1p/7P/p2p4/P2pp1kp/Q7/1N1Pq2P/7K w - -,a3h3,,a3h3=50
+"Hard-Talkchess-2020.105_?_HTC114, 50",8/1p1pNpbk/1q1P4/pP2p2K/P3N3/4P1P1/3P4/8 w - -,e7c8,,e7c8=50
+"Hard-Talkchess-2020.108_?_HTC114, 51",8/2N4r/1p3pkp/8/5K1p/2P4N/P3Bn2/8 w - -,e2h5,,e2h5=50
+"Hard-Talkchess-2020.109_?_HTC114, 52",8/2p1q3/p3P3/2P4p/1PBP2kP/2N3P1/7K/8 w - -,c4e2,,c4e2=50
+"Hard-Talkchess-2020.113_?_HTC114, 53",8/3P3k/n2K3p/2p3n1/1b4N1/2p1p1P1/8/3B4 w - -,g4f6,,g4f6=50
+"Hard-Talkchess-2020.114_?_HTC114, 54",8/3ppp1p/3P4/4N3/8/3n1pKp/8/7k w - -,e5d3,,e5d3=10
+"Hard-Talkchess-2020.116_?_HTC114, 55",8/4nk2/1p3p2/1r1p2pp/1P1R1N1P/6P1/3KPP2/8 w - -,f4d3,,f4d3=50
+"Hard-Talkchess-2020.117_?_HTC114, 56",8/4nk2/1p3p2/2rp2pp/1P1R1N1P/6P1/3KPP2/8 b - -,,c5b5,
+"Hard-Talkchess-2020.119_?_HTC114, 57",8/5p2/N1p3p1/3pP1P1/7P/2kP4/Pb6/7K w - -,h4h5,,h4h5=10
+"Hard-Talkchess-2020.121_?_HTC114, 58",8/6pp/1K6/N5P1/3N4/8/npn1P3/k7 w - -,a5b3,,a5b3=50
+"Hard-Talkchess-2020.122_?_HTC114, 59",8/8/4kpp1/3p1b2/p6P/2B5/6P1/6K1 b - -,f5h3,,f5h3=50
+"Hard-Talkchess-2020.125_?_HTC114, 60",8/8/p2k1p2/1p1p3p/1P1P3p/P3NPP1/5K2/1b6 w - -,e3g2,,e3g2=5
+"Hard-Talkchess-2020.126_?_HTC114, 61",8/bp4Pk/4KB2/R6p/2pNp1P1/p7/3p1Pnq/2r5 w - -,d4c6,,d4c6=50
+"Hard-Talkchess-2020.127_?_HTC114, 62",8/p3N3/1n3N2/2n3pP/pkP5/8/3P4/K7 b - -,b6c4,,b6c4=50
+"Hard-Talkchess-2020.129_?_HTC114, 63",8/p7/qkpN1p2/8/1B1P4/PP3K2/5P2/8 w - -,b4a5,,b4a5=50
+"Hard-Talkchess-2020.130_?_HTC114, 64",N7/8/2KQ2rp/6k1/3p3p/2p4P/4PP2/5N2 w - -,f2f4,,f2f4=50
+"Hard-Talkchess-2020.131_?_HTC114, 65",Nq3n1k/8/P1p2Npp/2Kp3R/pp6/n3p3/8/4Q3 w - -,a8c7,,a8c7=50
+"Hard-Talkchess-2020.132_?_HTC114, 66",br1r2k1/5pp1/R6p/2pN4/P1P1q3/2P1p1P1/P3P2P/3RQ1K1 b - -,e4c4,,e4c4=5
+"Hard-Talkchess-2020.133_?_HTC114, 67",k7/p1pR4/1p3p2/2P2rpB/PbP4p/2N1p2p/KP6/8 w - -,h5f3,,h5f3=50
+"Hard-Talkchess-2020.135_?_HTC114, 68",n1QBq1k1/5p1p/5KP1/p7/8/8/8/8 w - -,d8c7,,d8c7=50
+"Hard-Talkchess-2020.140_?_HTC114, 69",q7/7R/k7/1p6/1p6/1P2B3/7K/8 w - -,e3d4,,e3d4=50
+"Hard-Talkchess-2020.147_?_HTC114, 70",r1b1qr1k/2p3pp/4p3/1pb1PpN1/pn3N1P/P7/1PP1QPP1/2KR3R w - -,d1d8,,d1d8=5
+"Hard-Talkchess-2020.153_?_HTC114, 71",r1b2rk1/pp3ppp/1n2p3/3pP3/2P2B2/b1PB1qP1/P1Q1NP1P/1K1R3R w - -,e2d4,,e2d4=5
+"Hard-Talkchess-2020.155_?_HTC114, 72",r1b3k1/ppp1q1pp/2n1p3/3pP2P/8/2NB2Q1/PPP3P1/2K2R2 w - -,d3g6,,d3g6=5
+"Hard-Talkchess-2020.156_?_HTC114, 73",r1b3k1/ppppn1pp/4n1q1/8/5P2/2N1B3/PPP3QP/3R1RK1 w - -,f4f5,,f4f5=50
+"Hard-Talkchess-2020.158_?_HTC114, 74",r1bq1b1r/pp1pp1pp/2n1k3/8/4nQ2/N1p1BN1P/PP3PP1/R3K2R w KQ -,a3b5,,a3b5=5
+"Hard-Talkchess-2020.160_?_HTC114, 75",r1bq1rk1/pp2b2p/2p1pppQ/8/1n1PN2P/3B1N2/PPP2PP1/2KR3R w - -,e4g5,,e4g5=50
+"Hard-Talkchess-2020.164_?_HTC114, 76",r1br2k1/1p1nqppp/p1p1pn2/3p4/1bPP4/PPN1PN2/2BB1PPP/R2Q1RK1 b - -,,b4a3,
+"Hard-Talkchess-2020.170_?_HTC114, 77",r2q1r2/1b2bpkp/n3p1p1/2ppP1P1/p6R/1PN1BQR1/NPP2P1P/4K3 w - -,f3f6,,f3f6=50
+"Hard-Talkchess-2020.171_?_HTC114, 78",r2q1r2/1b2bpkp/p3p1p1/2ppP1P1/7R/1PN1BQR1/1PP2P1P/4K3 w - -,f3f6,,f3f6=50
+"Hard-Talkchess-2020.179_?_HTC114, 79",r2r2k1/pqp1bppp/1pn1pn2/8/2NP1B2/2N1P1P1/PPQ2P1P/R4RK1 b - -,d8d4,,d8d4=10
+"Hard-Talkchess-2020.181_?_HTC114, 80",r3kb1r/4Pp2/pn3P2/1pp3B1/2p5/2N3P1/PP3P1P/3RKB1b w - -,h2h4,,h2h4=50
+"Hard-Talkchess-2020.182_?_HTC114, 81",r3r1k1/1b1n1pbp/pq1p2p1/1pp1P3/3P1B2/nP1B1NNP/P4PP1/R2QR1K1 w - -,g3h5,,g3h5=50
+"Hard-Talkchess-2020.183_?_HTC114, 82",r3r1k1/1b1nbp1p/1qn1p3/1p1pPp2/p2P4/P2BNN2/1P1Q1BPP/R4RK1 w - -,e3g4,,e3g4=5
+"Hard-Talkchess-2020.184_?_HTC114, 83",r3r1k1/pp1q1p2/2p2npb/PPPp1bnp/3PpN2/2N1P1PP/1R1B1PBK/3Q1R2 b - -,f5g4,,f5g4=50
+"Hard-Talkchess-2020.190_?_HTC114, 84",r4rk1/1bq1bppp/p1npp3/2nB1NP1/1p2P3/2N1B3/PPP1QP1P/2KR2R1 w - -,e2h5,,e2h5=5
+"Hard-Talkchess-2020.191_?_HTC114, 85",r4rk1/4bppp/bq2p3/npnpP3/p2B1P2/P1PB1N2/1P2QNPP/R4RK1 w - -,d3h7,,d3h7=5
+"Hard-Talkchess-2020.194_?_HTC114, 86",r5k1/6b1/2Nq4/2pP1p2/p1P1pPr1/Pp6/3R2PQ/1K3R2 b - -,e4e3,,e4e3=5
+"Hard-Talkchess-2020.195_?_HTC114, 87",r5k1/p1pb2bp/3p3r/P1pPp1p1/2B1Pq2/1R2QPp1/1P4PP/5RBK b - -,h6h2,,h6h2=50
+"Hard-Talkchess-2020.196_?_HTC114, 88",r5rk/1bq1bpp1/1p1ppn1p/pP5P/2P1P3/P1N2P2/1B1Q1P2/1K1R1BR1 w - -,c3d5,,c3d5=100
+"Hard-Talkchess-2020.198_?_HTC114, 89",r7/1QP1N1Kp/pn2P1b1/Nnk2p2/7p/p4BP1/1rPPp2q/8 w - -,e7d5,,e7d5=50
+"Hard-Talkchess-2020.200_?_HTC114, 90",r7/1q1r1p1k/3p1Qpp/pbpP4/1nB1P1P1/1P3NBP/5P1K/4R3 w - -,g3f4,,g3f4=5
+"Hard-Talkchess-2020.203_?_HTC114, 91",rn2kr2/1pp1b1p1/4p3/1Pp1P2p/p1P1NP1P/P7/1B4P1/3RR1K1 w - -,g2g3,,g2g3=100
+"Hard-Talkchess-2020.209_?_HTC114, 92",rnbq1rk1/p3bp2/2p1p1p1/1p1nP1P1/2pP1P2/2N5/PP4P1/RBBQK2R w KQ -,c1d2,,c1d2=5
+"Hard-Talkchess-2020.210_?_HTC114, 93",rnbq3r/pppp4/3b1pkp/5p2/2BP4/4P3/PPP2PPP/RN1QK2R w KQ -,d1h5,,d1h5=50
+"Hard-Talkchess-2020.211_?_HTC114, 94",rnbqk2r/p4p2/2p1p3/1p2N1pp/PbpPn2P/2N1P1B1/1P3PP1/R2QKB1R w KQkq -,d1f3,,d1f3=50
+"Hard-Talkchess-2020.213_?_HTC114, 95",rqn2rk1/1p2ppb1/p1b3pp/2R1P1N1/8/4BB1Q/3R1PPP/6K1 w - -,g5f7,,g5f7=5
+STS-1,1k1rr3/p1p4p/Bpnb4/3p1qp1/N2P4/P2Q1PPb/1PP3NP/2KR2R1 w - -,d3f5,,d3f5=5
+STS-2,1r1qr1k1/2Q1bp1p/2n3p1/2PN4/4B3/2N3P1/5P1P/5RK1 b - -,d8c7,,d8c7=50
+STS-3,1r4k1/1q2r2p/1n4pQ/2pp1pN1/7P/P5P1/1P3P2/3RR1K1 w - -,g5f3,,g5f3=5
+STS-4,1r6/8/p2b3p/2nN1kpP/2P1p3/3rP3/3NKP2/1R1R4 w - -,b1b8 d5e7,,b1b8=5 d5e7=5
+STS-5,2r3k1/4qpp1/4p2p/1P1bP3/4pPP1/4Q3/4B2P/2R3K1 b - -,c8c1,,c8c1=5
+STS-6,2r5/4q1kp/1nB2pp1/p3p3/Pb2Q3/4P3/1B1r1PPP/1R1R2K1 b - -,d2d1,,d2d1=5
+STS-7,2rq1rk1/1p2bpp1/4p3/pP1pP1np/P2P4/R3BP2/3Q2PP/1NR3K1 w - -,a3c3,,a3c3=50
+STS-8,3r1q1k/Q2R1bpp/3b1r2/2p2p2/2N2P2/1Pp3P1/5PBP/4R1K1 w - -,d7d8,,d7d8=10
+STS-9,4r2k/p1r1b1pp/1p1pqn2/4p3/1PP4B/P4B1P/4QPP1/2RR2K1 w - -,h4f6,,h4f6=10 d1e1=3 e2e3=3 d1f1=1
+STS-10,qr4k1/3b1pp1/4p2p/n2pP3/n1pP4/Q1P2NP1/3N1P1P/1R3BK1 b - -,b8b1,,b8b1=10
+STS-11,r2qr1k1/2p2pp1/3p1n2/3P1n1p/1Q3P2/1B5P/PP4PB/2R1R2K w - -,e1e8,,e1e8=5 b4c4=2 c1a1=2 a2a3=2
+STS-12,r4rk1/pp5p/2pp2pb/2n1nq2/2P2P2/2N1B3/PP2B1PP/2RQR1K1 w - -,e1f1,,e1f1=50
+STS-13,1n5k/3r2p1/2p1qp1p/3p1N1P/1P1P1rP1/p1R5/P7/1KRQ4 w - -,b1a1,,b1a1=50
+STS-14,3r2k1/2p2ppp/8/P1b1N3/8/1Bn1nP2/5B1P/4K2R b - -,g8f8,,g8f8=10
+STS-15,4r1k1/2q1p3/2p2pp1/1p1b4/p7/P1Q3R1/1P3PP1/4R1K1 b - -,g8g7,,g8g7=5
+STS-16,4r1k1/3b1q2/2pn1p1b/1p3P2/p2PN1PP/P4Q2/1P4R1/4R1K1 b - -,h6g7,,h6g7=10
+STS-17,5rk1/1p5p/3p2p1/qP1N1n2/2P2P2/8/P4Q1P/4R1K1 w - -,g1g2,,g1g2=10
+STS-18,8/1k1r3p/pp3p1R/2pn4/4r3/N1P5/PP5P/2KR4 b - -,b7c7,,b7c7=5
+STS-19,8/2kr3p/5p2/pppn4/4r3/1PP4R/P1N4P/2KR4 b - -,e4e7,,e4e7=100
+STS-20,8/4q1k1/5pp1/pp2b3/2p1P3/P1P1Q1Pp/7P/3R2K1 w - -,g1f1,,g1f1=10
+STS-21,8/R2n4/pr1k2p1/4pp1p/5P2/1N2P1PP/Pn2B1K1/8 w - -,g2f2,,g2f2=5 g2f1=2 e2a6=2 g2h2=2
+STS-22,br3rk1/2q1bpp1/pnnpp2p/1p3P2/4P3/PNN1BBQ1/1PPR2PP/1R4K1 b - -,g8h7,,g8h7=5
+STS-23,r2r2k1/p4pp1/b6p/8/1pp1Pn2/4NP2/PPB3PP/3RR1K1 w - -,g2g3,,g2g3=5
+STS-24,r2r4/5qbk/2p3pp/pp2p3/Pn1P1p1Q/4P2N/1P1N1PPP/2RR2K1 b - -,h7g8,,h7g8=5
+STS-25,r5k1/4pp1p/6p1/3q4/1P6/r1P2P2/PKR1Q1PP/R7 w - -,b2c1,,b2c1=10 b2b1=5
+STS-26,1kb4r/1p3pr1/3b1p1p/q2B1p2/p7/P1P3P1/1P1Q2NP/K2RR3 b - -,d6e5,,d6e5=50 d6c7=25 h8d8=15
+STS-27,1n1rr1k1/1pq2pp1/3b2p1/2p3N1/P1P5/P3B2P/2Q2PP1/R2R2K1 w - -,g5e4 g5f3,,g5e4=5 g5f3=5 a1b1=2 d1d2=2
+STS-28,1r2qrk1/2p3pp/2Qb1p2/2p1pP2/8/BP6/3P1PPP/R4RK1 w - -,c6e4,,c6e4=10
+STS-29,1r4k1/p1rnpp2/p2p1bp1/2qP4/4PQ2/1PN4P/P2B2P1/1R3R1K b - -,c5d4,,c5d4=5
+STS-30,2b3k1/1q3pp1/p2R3p/8/Q7/2P1r3/6PP/R5K1 w - -,a4c4,,a4c4=50 a4d4=25
+STS-31,2q1rbk1/1b3p2/p4Pp1/1p1p3p/3B4/1P1Q1N1P/1P3PP1/R5K1 w - -,f3e5,,f3e5=10
+STS-32,2r3k1/ppr2p2/4b2p/4b1p1/P7/2N1P3/1PB2PPP/2RRK3 w - -,c2e4,,c2e4=5
+STS-33,2r5/1bq2k2/p2pp2r/5p2/2PN1Pp1/1PB1Q3/P5PP/4R1K1 b - -,b7e4,,b7e4=5 c7d7=2
+STS-34,3r2r1/BpqP1pkp/6p1/3Qb3/8/2p3P1/PP1R1PBP/5K2 w - -,b2c3,,b2c3=5
+STS-35,4r2k/1q4p1/p2Bp2p/P3P3/1PpN2P1/2Pb2b1/Q7/K2R4 b - -,b7e4,,b7e4=5 b7a8=2 b7f7=2 h8g8=2
+STS-36,6k1/4qp2/p6p/1p6/2n2p2/P4Q2/1P4PP/6BK b - -,e7e5,,e7e5=5 e7f6=2
+STS-37,6k1/5p2/p3b2p/1pp4q/4Pp2/1P3P2/P1Q3PP/3B1K2 b - -,h5e5,,h5e5=50 c5c4=25
+STS-38,brr1n1k1/4bpp1/q2p4/Np2n3/1P1RP2p/2N4P/2P3PB/3RQB1K w - -,c3d5,,c3d5=5
+STS-39,r4r1k/p5p1/1qp1bp1p/8/3N4/P1Q1P3/1P4PP/2R2RK1 b - -,e6d5,,e6d5=5
+STS-40,r4rk1/pb1p2pp/1q1Ppn2/2p5/2P2P2/3BB3/PP2Q1PP/R3K2R b KQ -,b6d6,,b6d6=10 b7e4=5 a8b8=3 a7a5=1
+STS-41,r5r1/1pp4p/2bn1k1B/p1p1p3/5PP1/1P5P/P1P1R3/R3N1K1 b - -,e5f4,,e5f4=10
+STS-42,1kr3r1/1p1nqp2/p2p4/3PpBp1/1PP5/5R1P/P3QP2/R5K1 b - -,e5e4,,e5e4=5
+STS-43,1r2r1k1/2qn1pb1/3p2pp/p1pP4/PpQ1PP2/1P4PP/1B4B1/3RR1K1 w - -,b2g7,,b2g7=5
+STS-44,1r2r1k1/p2bp1b1/2p1nnpp/qpP2p2/3P3P/P1N1PBPN/1BQ2P2/1R2R1K1 w - -,d4d5,,d4d5=5
+STS-45,1r3rk1/1p1qbbp1/2n1pn1p/1Np5/2P5/2BPP1PB/2N1Q2P/1R3RK1 w - -,d3d4,,d3d4=5
+STS-46,2r1r1k1/1pqn1pp1/p2b1n1p/P2Ppb2/R7/2NNB3/1PPQBPPP/3R2K1 b - -,d7f8,,d7f8=50
+STS-47,2r1r1k1/qp2ppb1/p1np1npp/5b2/2P5/PPN3PP/1BN1PPBK/1RQR4 w - -,e2e4,,e2e4=50
+STS-48,4b3/3k1n2/2pB1p1p/1p3Pp1/1P2P1P1/8/r3BK2/3R4 w - -,e4e5,,e4e5=10
+STS-49,5rk1/6p1/2pp4/4q1p1/1PP1PnP1/4Q2P/R7/5BK1 b - -,d6d5,,d6d5=5
+STS-50,r1b1r1k1/4q1pp/1bp1pp2/np6/3PN3/3NP1PB/R1Q2P1P/3R2K1 b - -,g8h8,,g8h8=5 e8d8=2 e6e5=2 a8a7=2
+STS-51,r1b3k1/1p1n1qpp/2p1p3/3p1r2/2PP4/1PR5/2QNPPBP/5RK1 w - -,e2e4,,e2e4=50 c3g3=25 c2b2=25 d2f3=25
+STS-52,r2r2k1/p1q3pp/1p1npp2/2p5/P1PP4/B3PP2/6PP/2RQ1RK1 w - -,d4d5,,d4d5=50
+STS-53,r2r2k1/pp2ppbp/2q3p1/2pnP3/2Q5/1P4P1/PB2PPNP/R2R2K1 w - -,e2e4,,e2e4=50 h2h4=25 a2a4=25 a1c1=25
+STS-54,r2r2k1/ppq1p2p/1np1p1p1/2B5/P7/3P3P/1P2QPP1/R3R1K1 b - -,c7d7,,c7d7=50 e6e5=25
+STS-55,r3r1k1/1p2bppp/nqp2n2/p5B1/2bPP3/P1N3P1/1P2N1BP/R1Q2RK1 w - -,g1h1,,g1h1=50 e4e5=25 g5f4=25
+STS-56,r3r1k1/4npbp/bqnpp1p1/2p3P1/1p2PP2/3PN3/1PPQNBBP/1R3RK1 b - -,d6d5,,d6d5=10
+STS-57,r4rk1/1p1qppbp/1n1p2p1/1PpP3n/p3P3/2NQ1N1P/1PPB1PP1/R3R1K1 w - -,a1a3,,a1a3=50 d2e3=25 a1a2=25 d2g5=25
+STS-58,1n2r3/ppb2kp1/5p1p/2p2N1P/6P1/2B5/PPP2P2/2KR4 b - -,c7f4 e8e2,,c7f4=5 e8e2=5
+STS-59,1r1r4/5ppk/4pb2/7p/PN3P2/1Rp3P1/2P3P1/4RK2 b - -,d8d2 d8d4,,d8d2=5 d8d4=5
+STS-60,1r1r4/6bk/p1Rp2p1/P6p/1q1pPB1P/5PP1/Q4K2/2R5 w - -,c6c7,,c6c7=5 c1c4=2 f4d2=2
+STS-61,1r2r1k1/1b1n1ppp/1p2p3/1N1pP3/Pb3P2/4BB2/1PR3PP/R6K w - -,c2c7,,c2c7=10 b5d6=5
+STS-62,1r6/5pk1/Qp1rnqp1/3B3p/1R2P2P/6P1/5PK1/1R6 w - -,a6a7,,a6a7=50 a6e2=25 a6c4=15
+STS-63,1rbqr1k1/3n1pbp/p2Q2p1/2pN4/1pP1n3/5NPP/PP3PB1/1RB1R1K1 w - -,d6c7,,d6c7=50 d6f4=25
+STS-64,2k5/p1pb1p2/1p4p1/2p1P3/2P2KPb/1P2N2r/PB1R1P2/8 b - -,h3h2,,h3h2=10
+STS-65,2r1kb1r/1b1p1ppp/p3pn2/qp6/3QPP2/2N1BB2/PPPR2PP/2K4R w k -,d4a7,,d4a7=10
+STS-66,2r2rk1/4pp2/Qp3qp1/3B3p/3nP3/8/P4PPP/1R1R2K1 b - -,c8c2,,c8c2=5 h5h4=2
+STS-67,2r3k1/5pp1/p3n3/4p2p/1QP1P3/1PR2P2/P6q/1KB5 w - -,b4b7,,b4b7=5
+STS-68,3qr3/5pkp/p1npb1p1/3N4/2PpPP2/6P1/PQ4BP/1R5K w - -,b2a3,,b2a3=50
+STS-69,3r2k1/6pp/1pq5/p2pR3/3Q4/P5P1/1P3P1P/6K1 w - -,e5e7,,e5e7=5
+STS-70,3rkb1r/pp2pppp/1n2q3/8/7Q/2P5/PP3PPP/RNB2RK1 b k -,e6e2,,e6e2=50
+STS-71,5k2/5p2/3p2p1/p3q1P1/6b1/P1NR4/1PP2r2/1KQ5 b - -,g4e6 e5h2,,g4e6=5 e5h2=5
+STS-72,8/5nkq/1rNp1pp1/2pPp1p1/1n2P1P1/1PN2P2/6P1/R2Q2K1 w - -,a1a7,,a1a7=5
+STS-73,r1b1k2r/ppp2p1p/2n2p2/1B1q4/8/6Q1/PPP2PPP/R3K1NR w KQkq -,g3g7,,g3g7=10 g3e3=5 b5c6=5 c2c4=3
+STS-74,r1br3k/ppp3bp/2n3p1/4ppN1/2P5/1P4P1/PB2PPBP/R4RK1 b - -,d8d2,,d8d2=5
+STS-75,r3r1k1/3b2pp/2pP1q2/ppP2pp1/5N2/8/PP1Q1PPP/3RR1K1 w - -,e1e7,,e1e7=5
+STS-76,r4rk1/p1p2pp1/2pp1q1p/4p3/4P1b1/2PP1N2/P1P2PPP/1R1Q1RK1 w - -,h2h3,,h2h3=5
+STS-77,rn1r2k1/pb2ppbp/1p4p1/8/3PP3/3B1N2/P2B1PPP/2R1K2R w K -,e1e2,,e1e2=10
+STS-78,r3qb2/2nkpQ2/3p1ppp/2p5/4PP2/2BP2P1/2PN2K1/1R6 w - -,f7g8,,f7g8=5
+STS-79,r2q1rk1/pp3ppp/1np1b3/8/3Q4/bPN1B1PP/P3PPB1/R4RK1 b - -,d8c8,,d8c8=50
+STS-80,r2q1rk1/pp2ppbp/2n3p1/2P1Pb2/1n6/2N1BNP1/PP3PBP/R2Q1RK1 w - -,d1a4,,d1a4=5 d1b3=2 a1c1=2
+STS-81,r1bq1rk1/1p2bppp/p1n1pn2/2P5/P1B5/2N1PN2/1P3PPP/R1BQ1RK1 w - -,c1d2,,c1d2=10
+STS-82,r1b2k1r/pp3ppp/4p3/1B6/1b6/2q5/P1Q2PPP/R1B2RK1 w - -,c2e2,,c2e2=50
+STS-83,8/1b6/1p3pk1/1Prp1pp1/3Nq3/4P3/5PPP/1Q1R2K1 w - -,b1b3 b1b2,,b1b3=5 b1b2=5
+STS-84,6rk/5r2/1p1npq1p/1Pp1p2p/P1PbP2Q/3R1PP1/B6K/3RB3 b - -,f6g6,,f6g6=5
+STS-85,6k1/3r3p/1pb2pp1/p1qpn3/P2Q1N2/1P2P2P/5PP1/1B1R2K1 w - -,d4d2,,d4d2=5 f2f3=2 g1f1=2 h3h4=2
+STS-86,4rrk1/1p3pb1/2p1pqp1/p2n3p/P2P4/2P2QBP/1P2RPP1/1B1R2K1 w - -,f3e4,,f3e4=5 g3d6=2
+STS-87,3rr3/1p3pkp/3qb2N/p2p1pPB/2nR4/2P3Q1/PP5P/4R2K w - -,g3f2,,g3f2=5
+STS-88,3r3k/1pq2bp1/p4p2/Q1p1pBb1/2P1P3/1PB4P/P4PK1/4R3 b - -,c7d6,,c7d6=10
+STS-89,3r2rk/1p3Rpb/2nBp2p/p1P5/1pB1q3/1P2Q2P/5RPK/8 w - -,e3g3,,e3g3=5
+STS-90,3qr2k/3Q3p/p2p2pB/3P1p2/4p3/PPb3P1/2P1PP1P/5BK1 w - -,d7a4,,d7a4=50 d7a7=15 d7b7=15 d7c6=15
+STS-91,2rr2k1/pp1bppbp/2n3p1/q7/2BPPN2/4BP2/P2Q2PP/2RR2K1 w - -,d2b2,,d2b2=50
+STS-92,2rr2k1/4bppp/4p3/4P3/2q1QBPn/2N5/PP3R1P/5R1K b - -,c4a6,,c4a6=10
+STS-93,2r3k1/pp3p2/1n2rPp1/4P2p/4R3/P1q4P/3Q2P1/2B1R1K1 w - -,d2h6,,d2h6=5
+STS-94,2r2rk1/1p2bpp1/p2p3p/P2Pp2n/4P3/1PqQB2P/3N1PP1/R4RK1 w - -,d3b1,,d3b1=10
+STS-95,2r1r1k1/q4ppp/b2b1n2/p2p4/N2Q4/P3PPP1/1P4BP/R1BR3K b - -,a7e7,,a7e7=5
+STS-96,1r4k1/3b2b1/3pNp1p/3Pn1pB/pr2Pp1P/2Nq4/RPR2PP1/3Q2K1 w - -,c2d2,,c2d2=5
+STS-97,1r1r2k1/5pp1/p2b2bp/1q1Pp3/1p6/1P2P1P1/R2NQPB1/2R3K1 w - -,d2c4,,d2c4=5 e2g4=2
+STS-98,1n5k/3q3p/pp1p2pB/5r2/1PP1Qp2/P6P/6P1/2R3K1 w - -,c4c5,,c4c5=50 b4b5=25 h6f4=25 e4d4=15
+STS-99,1rb3k1/2pn2pp/p2p4/4p3/1pP4q/1P1PBP1P/1PQ2P2/R3R1K1 w - -,c4c5,,c4c5=5
+STS-100,1rr3k1/1q3pp1/pnbQp2p/1p2P3/3B1P2/2PB4/P1P2RPP/R5K1 w - -,f4f5,,f4f5=5
+STS-101,2b1k2r/5p2/pq1pNp1b/1p6/2r1PPBp/3Q4/PPP3PP/1K1RR3 w k -,e4e5,,e4e5=5
+STS-102,2r2rk1/3q3p/p3pbp1/1p1pp3/4P3/2P5/PPN1QPPP/3R1RK1 b - -,d7b7,,d7b7=50 a6a5=25 c8d8=15 f6g7=15
+STS-103,2r4k/pp3q1b/5PpQ/3p4/3Bp3/1P6/P5RP/6K1 w - -,h2h4 g2g3,,h2h4=5 g2g3=5
+STS-104,4k3/r2bbprp/3p1p1N/2qBpP2/ppP1P1P1/1P1R3P/P7/1KR1Q3 w - -,a2a3,,a2a3=10
+STS-105,b2rrbk1/2q2p1p/pn1p2p1/1p4P1/2nNPB1P/P1N3Q1/1PP3B1/1K1RR3 w - -,g2f1,,g2f1=50
+STS-106,r1b1rnk1/pp3pq1/2p3p1/6P1/2B2P1R/2P5/PP1Q2P1/2K4R w - -,f4f5,,f4f5=5
+STS-107,r3k2r/2q2p2/p2bpPpp/1b1p4/1p1B1PPP/8/PPPQ4/1K1R1B1R w kq -,f4f5,,f4f5=5
+STS-108,r3r1k1/1pp1np1p/1b1p1p2/pP2p3/2PP2b1/P3PN2/1B3PPP/R3KB1R w KQ -,c4c5,,c4c5=10 e1c1=5 h1g1=5 e1d2=3
+STS-109,r4rk1/2qnb1pp/4p3/ppPb1p2/3Pp3/1PB3P1/R1QNPPBP/R5K1 b - -,a5a4,,a5a4=5
+STS-110,1k1r3r/1p1b1Q1p/p7/q3p3/4p3/2P1N3/P4PPP/R4RK1 w - -,f1d1,,f1d1=5
+STS-111,5rrk/pR4p1/3p2q1/P6p/2Q1pn2/7P/1PP2PP1/R3N1K1 w - -,a1a3,,a1a3=10
+STS-112,r1b2rk1/pp3pb1/1npN1qpp/2P5/1PBp4/P4NPP/5P2/2RQ1RK1 w - -,f1e1,,f1e1=50 c4b3=25 d6c8=15
+STS-113,1r2qrk1/3bn3/pp1p3p/n1p1p1p1/P1P5/B1PP1NPP/2Q2PB1/1R2R1K1 w - -,c2e2 f3d2,,c2e2=5 f3d2=5
+STS-114,3r2k1/2q2ppp/p1p1bn2/1p2b1B1/4P3/1PN2B1P/P1Q2PP1/2R4K w - -,c3d5,,c3d5=50 c3e2=25 g5e3=25 g5f6=25
+STS-115,r2qr1k1/pp3ppp/2n2nb1/1P4B1/3p4/P2B1P2/2P1N1PP/R2Q1RK1 b - -,c6e5,,c6e5=5
+STS-116,r4rk1/ppp3b1/3p1q1p/3Ppn2/P1P3n1/2NQ1N2/1P1B1PP1/R3R1K1 w - -,c3e4,,c3e4=5
+STS-117,3q1r1k/5ppp/1pR1pn2/p7/B1PP4/P3QP1P/5PK1/8 w - -,e3e5,,e3e5=10
+STS-118,2rqrbk1/1b1n1p2/p2p1npp/1p6/4P2B/1B3NNP/PP1Q1PP1/3RR1K1 w - -,d2f4,,d2f4=10
+STS-119,r1k5/4qp2/P1p1b1p1/6Pp/n3P2P/6Q1/2N5/1K1R2R1 b - -,e7c5,,e7c5=5
+STS-120,6k1/3qbp1p/6p1/3Pp1P1/3n3P/pP1Q4/P7/1K2B2B b - -,d7g4,,d7g4=5 e7f8=2 h7h5=2 e7d6=2
+STS-121,7r/q3kp2/2rp1p2/3RpPb1/1p2P1P1/1P1N4/P4R1P/1K2Q3 b - -,a7a3,,a7a3=10
+STS-122,r1b1n2r/1p1pqpkp/p1n1p3/4P3/4NP2/3B3P/PPP3P1/R2Q1R1K w - -,d1h5,,d1h5=50 f4f5=25 d1g4=15 d1e1=5
+STS-123,r3r1k1/5pp1/p2p3p/2nPP3/p5q1/2P1RNP1/2Q2P1P/2R3K1 b - -,g4c4,,g4c4=5
+STS-124,1b3rk1/5ppp/2p2rq1/1p1n4/3P2P1/1BPbBP2/1P1N2QP/R3R1K1 w - -,b3d5,,b3d5=5
+STS-125,1r1qr1k1/1b1nbpp1/ppnp3p/8/2P1PBB1/2N5/PPNQ2PP/2R2RK1 w - -,g4d7,,g4d7=10
+STS-126,2krr3/pp1qbp2/4b3/1P2P2p/P1pPB1pN/4B1Q1/5PPP/3R2K1 b - -,e7h4,,e7h4=5
+STS-127,4r1k1/pb6/2pbpp1B/2N2p2/3P4/1P6/P4KPP/R7 b - -,d6c5,,d6c5=5
+STS-128,4r3/5pkp/2b1n1p1/3p3n/p1pP4/P1N1BP1B/1P3KPP/2R5 w - -,h3e6,,h3e6=5
+STS-129,4rrk1/2q3pp/pp1p1bn1/2nR4/2P2B2/N4PP1/PP3Q1P/3R1BK1 b - -,g6f4,,g6f4=10
+STS-130,8/r2b1nk1/Np1qp2p/pP1pNrpP/Pp1P4/3Q1PP1/2R3K1/7R w - -,e5d7,,e5d7=5
+STS-131,r1b1r1k1/ppq2ppp/2n5/3p4/P1pPn3/B1P1PN2/2B2PPP/R2Q1RK1 w - -,c2e4,,c2e4=5
+STS-132,r3r2k/6p1/q3pp1p/1b1pn2P/3Q2B1/1P6/1BP2PP1/1K1RR3 b - -,e5g4,,e5g4=5
+STS-133,2k5/p7/1pp3r1/6b1/3P1p1p/P4NrP/1PP2R2/1K1R4 w - -,f3g5,,f3g5=5
+STS-134,1q4k1/1r3pp1/3p1n1p/2pPpP2/b1PnP3/rPB1R1NP/3Q2PK/1R3B2 b - -,a4b3,,a4b3=5
+STS-135,2rqr1k1/1b2bp1n/1pnpp1pp/p7/P2pP2P/1NPB1NP1/1P2QPK1/1R2B1R1 w - -,c3d4,,c3d4=5
+STS-136,4r1k1/2p2rp1/1pnp4/p2N3p/2P2p2/PP1RP1P1/6KP/5R2 w - -,g3f4,,g3f4=5
+STS-137,r1qr2k1/4bp1p/2p1p1p1/2pb4/PP1P1P2/3NQ3/5BPP/R2R2K1 w - -,d3c5,,d3c5=10
+STS-138,r2r1k2/2b1npp1/p1np3p/1p6/3P1B2/P1N4P/1PBR1PP1/3qR1K1 w - -,e1d1,,e1d1=10
+STS-139,r4rk1/1b1pq1pp/1p6/p1n1pp2/2PBN3/P3P3/1PQ1BPPP/3R1RK1 b - -,b7e4,,b7e4=5 f5e4=2
+STS-140,r6r/ppk1npp1/1b2p2p/2pnP2P/4N3/2p2N2/PPPB1PP1/1K1RR3 w - -,e4c3,,e4c3=50 d2c3=25 b2c3=15
+STS-141,1k1r1b1r/ppqbnp2/4p1pp/n2pP3/2pP4/P1P3B1/1P1NBPPP/1R1QRNK1 b - -,e7f5,,e7f5=5
+STS-142,1q1rb1k1/5p1p/p3pnpb/P1r5/2B1P3/1P3P2/2R1N1PP/R2NQ2K b - -,e8b5,,e8b5=5
+STS-143,1r2r1k1/5pp1/R2p3n/3P1P1p/2p2PP1/1qb2B1P/Q7/2BR1K2 b - -,c3d2,,c3d2=5
+STS-144,1r4k1/5bpp/3b2p1/3PpqPn/1pB5/rP1NBP2/P4Q2/1K1R3R w - -,e3c5,,e3c5=10
+STS-145,1r4k1/pp1r1p1p/2np1np1/2q5/P3PB2/1QP2B2/5PPP/R2R2K1 w - -,b3b5,,b3b5=5
+STS-146,3Q4/2p2k1p/p3b1p1/2p3P1/4Pq2/1P2NP2/P5K1/8 w - -,e3c4,,e3c4=5
+STS-147,3r2k1/1b3qp1/pp2p1p1/4P1P1/2PN1P1P/b1NR2K1/P3Q3/8 w - -,d4c2,,d4c2=5
+STS-148,3r3k/p3bppp/4q3/2p1P1Bb/3p4/P6P/1P1Q1PP1/1B2R1K1 w - -,b1a2,,b1a2=5
+STS-149,4r1k1/2R3p1/p4qnp/8/2P2p2/1Pn2Q2/5BPP/5N1K b - -,e8d8,,e8d8=10
+STS-150,5k2/4rpp1/pp6/4b2p/4N1q1/2NRB1P1/BP3P1P/6K1 b - -,e7d7,,e7d7=5
+STS-151,5r2/6pk/5qnp/4p3/2QpP3/P2R1NP1/1r3P1P/2R3K1 b - -,g6f4,,g6f4=50
+STS-152,7r/2q2pkp/2b1n1pN/3pP3/2pP4/4Q2P/2B2PP1/R5K1 w - -,c2f5,,c2f5=10
+STS-153,r1bq1rk1/pp2ppbp/1n1n2p1/2p5/5B2/1PN2NP1/P1Q1PPBP/3R1RK1 w - -,c3b5,,c3b5=5
+STS-154,r4rk1/2pqbppp/p1n5/1p1pP3/3P4/1B2Bb1P/PP1Q1PP1/R1R3K1 w - -,d2c3,,d2c3=5
+STS-155,5rk1/2r1bpp1/p2p1n1p/1p2pP2/1P3q2/1BP4P/PB3PP1/R2QR1K1 w - -,g2g4,,g2g4=5
+STS-156,n1rr2k1/3qppbp/p1nP2p1/6P1/5P1Q/1P2B3/P4PBP/2RR2K1 w - -,h4h3,,h4h3=50
+STS-157,r1b4r/pp3k1p/3R1p2/B1p5/2P4Q/5q2/PP2NP1P/2K5 b - -,h7h5,,h7h5=10
+STS-158,1rq2r2/Q3pp1k/1B1p2pb/4n2p/2PN4/PP5P/3nBPP1/R2R2K1 w - -,a3a4,,a3a4=5
+STS-159,2r5/3npk1p/1p1p1r2/pP1P2p1/3N1pP1/1P3P2/2P1R2P/R5K1 w - -,c2c4,,c2c4=5
+STS-160,3r1nk1/pp2q2p/2p3p1/2NnPp2/5P2/1Q6/PP1rNRPP/2R3K1 b - -,b7b6,,b7b6=5
+STS-161,5r1k/1p2q1pp/p1p2n2/5r2/3Pp3/4P2R/PPB2PQP/6RK b - -,c6c5,,c6c5=5
+STS-162,8/5p2/bk2p3/1pr1Pp2/3p4/bP3BPP/P1nBN3/1R1K4 w - -,b3b4,,b3b4=50
+STS-163,r4rk1/4bppp/b3pn2/1p1q2B1/3p4/3B1N2/PP2QPPP/R2R2K1 w - -,a2a4,,a2a4=5
+STS-164,2r3k1/p1q1bpp1/2p2n2/2Np3r/1P1B3p/P1Q4P/5PP1/2R1R1K1 w - -,b4b5,,b4b5=5
+"Zilberstein=D_(+0357.52f7h5)_13th UAPA internet ty#13, 1",2B5/5K2/3P1p1p/BbP2P1k/1P5P/r2n1N2/4n3/8 w - -,d6d7,c8a6,d6d7=10
+"Krug=P_(+4053.12e2a1)_Polish Chess Federation ty#2193, 2",6qB/6P1/8/1B6/Q3p3/n7/p1b1K3/k7 w - -,b5c4,,b5c4=5
+"Krug=P_(+4611.24b6e8)_Polish Chess Federation ty#2181, 3",3rkr2/P6p/pK2p2q/2P5/3p3N/8/8/3BQ3 w - -,h4g6,,h4g6=5
+"Jasik=A_(=0237.31g1e1)_13th UAPA internet ty#09, 4",4R3/8/2b5/8/4R1N1/4P3/p1P3P1/nn2k1K1 w - -,e8a8,,e8a8=5
+"Krug=P_(+0403.20g6d5)_13th UAPA internet ty#05, 5",4r3/7P/R5K1/3k3P/8/3n4/8/8 w - -,g6g7,,g6g7=5
+"Kekely=L Hlinka=M_(+0017.24f2h1)_13th UAPA internet ty#01, 6",2B5/8/P7/2n2p2/3n1p1p/7P/4pK2/2N4k w - -,c8b7,c1e2,c8b7=5
+"Krug=P_(=4831.35h1h7)_13th UAPA internet ty#01, 7",3N1r2/3R2bk/p1r3p1/6Q1/P3p1p1/3p4/1q4PP/5R1K w - -,d8f7,,d8f7=5
+"Hlinka=M Kekely=L_(+0413.10f1h2)_13th UAPA internet ty#02, 8",7r/B7/8/n6P/8/4R3/7k/5K2 w - -,e3c3,e3f3,e3c3=50
+"Krug=P Garcia=M_(+3541.45b1h8)_13th UAPA internet ty#03, 9",4bN1k/6p1/1R6/6PP/1pp1Bq2/1Pp3P1/3p1r2/1K5R w - -,f8g6,g3f4,f8g6=5
+"Garcia=M_(=0507.02e1e3) TT_F. Benko-110 MT 12th UAPA internet ty#1, 10",8/1N2n3/8/4n3/2p1r3/4kp2/8/R3K2R w KQ -,b7c5,b7d6,b7c5=5
+"Pallier=A_(=0104.25c6h3)_F. Benko-110 MT 12th UAPA internet ty#3, 11",6N1/8/2Kp2R1/1P6/pp6/P2pp2k/4n3/8 w - -,b5b6,g6d6,b5b6=5
+"Hlinka=M Garcia=M_(=3510.20e1g8)_F. Benko-110 MT 12th UAPA internet ty#2, 12",2Bq2k1/8/1P6/1R6/8/6r1/2P5/4K2R w - -,c8e6,,c8e6=5
+"Costeff=G_(=3012.42g2a1)_Polish Chess Federation ty#2157, 13",8/8/1B6/8/q1P5/N2PpP2/3p1PK1/kN6 w - -,b6d4,b6e3,b6d4=5
+"fort, ress_?_CCC, 14",8/8/3kp1pp/p2p1p2/Pp1P1P1P/1K4P1/8/8 w - -,b3c2,,b3c2=50
+"Krug, Peter_Stadlhofer, Anton_CSS, 15",K2b2r1/8/3p2p1/1Nk5/4Q3/p2P4/Pp2R1p1/2r2b2 w - -,a8b7,,a8b7=50
+"Shredder, Chiron_Critter, nicht_Hasek 1951, 16",8/1p6/1Pp2N1q/p1Ppk2p/P3p3/3PPpPp/3K1P1P/1R6 w - -,f6g4,,f6g4=50
+"Neghina, Mihai_CSS, Forum_Selbstpatt, 17",4B3/k1K1pp2/p3bq2/2p1p3/1p2P1P1/4P2Q/nR6/8 w - -,g4g5,,g4g5=50
+"Ziak=F_(=3344.58c1e1)_Schach Aktiv, Gull, 18",7B/7P/8/2p5/p1P2N2/P2p2pp/p1PPpnp1/2K1kbrq w - -,h8a1,,h8a1=50
+"Predrag=N, JA._(=1031.57d3a1), SM._18.p WCCT7 Ty (tt), 19",7Q/4p3/4p3/p1p1P3/Pp2P3/3Kp3/p1PbP3/kN6 w - -,b1a3,,b1a3=10
+"Hasek, 1951_Emil Sutovsky, (after Hasek)_Minski CSS Michael Sch. RF, 20",8/1p6/1Pp2N1q/p1Ppk2p/P3p3/3PPpPp/3K1P1P/2R5 w - -,f6g4,,f6g4=50
+"Nightmare II-09 - Patt_?_Studie?, 21",7k/1p5p/2qpn1PP/Pp1p4/8/3B2p1/3B1pP1/R4K2 w - -,a5a6,,a5a6=50
+"Nightmare II-16 - Endspiel T&_?_SF+tbs, 22",2r2k2/8/8/3Rp1N1/2P3K1/8/2p4B/8 w - -,g5e6,,g5e6=100
+"Lejeune, Vincent_Hard, 2016_Nr.1 Festung, 23",1b6/2p5/1kB5/1PN5/8/3K4/8/q7 w - -,c5b3,,c5b3=50
+"ERET 093_Nightmare210, Festung_Simkhovich 1923, 24",2b1r3/r2ppN2/8/1p1p1k2/pP1P4/2P3R1/PP3PP1/2K5 w - -,f7d6,,f7d6=50
+"Sir, Roger_Penrose, Puzzle_?, 25",8/p7/kpP5/qrp1b3/rpP2b2/pP4b1/P3K3/8 w - -,e2f3,,e2f3=50
+"Herbstmann, A.._Lejeune, V.._1956 2.price, CCC -2plies, 26",3kn3/4pp2/n7/5B2/3N4/b6N/4K3/8 w - -,h3g5,,h3g5=50
+"Rudolph, Williams E._StingMcBrain, CritterChiron_1912, 27",3B4/1r2p3/r2p1p2/bkp1P1p1/1p1P1PPp/p1P4P/PPB1K3/8 w - -,c2a4,,c2a4=50
+"Mihai Neghina_Desperation_White to move and draw, 28",2b5/1pr4p/3bp1pk/1p6/1PpN2PP/K1P1n3/P3N1R1/3R4 w - -,d4b5,,d4b5=50
+"Pasman=M_(+0443.44h5e8) TT_F. Benko-110 MT 12th UAPA internet ty#1, 29",4k2r/4p1pb/6n1/3P1B1K/3pPpP1/8/6P1/2R5 w k -,f5e6,c1c8,f5e6=5
+"Mihai_Neghina_Festung, 30",8/b7/3p2b1/5p1n/5Pk1/4P1p1/B5P1/R4K2 w - -,f1e2,,f1e2=50
+"Rybka, Forum_Corbit, Dann_Recent 7, 31",3r3r/k7/2p5/1pPp1p1p/pP2pPpP/P1K1P1P1/2b5/BN6 w - -,c3d4,,c3d4=50
+"Neghina, Mihai_Winterferien, rätsel1_White to move and draw, 32",N3q1kn/1N1p1p2/3PpPp1/Bp2P1P1/b7/P5p1/1P4Pb/7K w - -,b7d8,,b7d8=50
+"Gelly, M.._Eigenmann, W.._CSS LC0+Eret, 33",8/1p4p1/1Np2pP1/1p6/6P1/P2kP1PK/P2P4/2b5 w - -,b6a8,,b6a8=50
+"Simkovich_Eret93, Minus1Zug_1923, 34",2br4/r2pp3/8/1p1p1kN1/pP1P4/2P3R1/PP3PP1/2K5 w - -,g5f7,,g5f7=10
+"ACT, 113_??, ??._?, 35",2kbK2R/4p3/1p2Pr2/1p1P4/1PN5/1r6/5P2/8 w - -,c4d6,,c4d6=50
+"ACT, 114_?_?, 36",2n3R1/5p2/P7/5P1k/4BK1p/2q3Pp/7P/8 w - -,g8h8,,g8h8=50
+"ACT, 150_??, ??._?, 37",6rq/6p1/pQp1p1p1/P1p1P2p/p1Pk3B/N7/3K4/1b5n w - -,a3c2,,a3c2=50
+"ACT, 180_?_Alternative Chess Test-Analysis, 38",8/8/8/8/2K1N3/5Bpp/3N1p2/4kr1n w - -,c4c3,,c4c3=50
+"ACT, 203_??, ??._Tbs? Drawing Eval!, 39",k4N2/1p3b2/p7/P1K1P3/p1P2N2/8/1b6/8 w - -,e5e6,,e5e6=10
+"ACT, 205_??, ??._Tbs, Drawing Eval, 40",k7/8/KP6/8/5b2/2R5/1rNP4/5r1N w - -,h1f2,,h1f2=50
+"Timman, J.._HHdbVI, ??._?, 41",rb2n3/p3B3/1P5p/2P4K/5k2/1r4p1/3R2R1/8 w - -,g2g3,,g2g3=50
+"Krabbé, Tim_Patt, Matt_Roland Riener CSS, 42",8/7P/1P5B/2B1Q1n1/3nn2P/1PRnk1nR/3nnnK1/2B1nQBn w - -,f1e1,,f1e1=50
+"Tough, Tactical_Test, Toughest_CCC, 43",3rr1bk/6np/2p1n3/1pPpNpPp/pP1QpP1P/P2PP3/2K5/B7 w - -,e5g6,,e5g6=50
+"Michal Formela_?_Polski Zwiazek Szachowy 2019 (nr 1856,, 44",5N1n/3P1p1p/5P1k/1Pp1P2p/4KP1P/2p5/p4b2/5N2 w - -,f1e3,,f1e3=50
+"Zepler, Erich Ernest_1928_?, 45",k7/7p/2p5/2rp1PP1/pp6/7p/5K1P/4R3 w - -,g5g6,,g5g6=50
+"Illescas, Miguel_Eigenmann, Walter_Studie 2018 CSS, E.C.2-18, 46",1r6/1n1R1b2/8/1p1p3k/pPpPp1p1/2P1P3/P2K1PP1/8 w - -,d7b7,,d7b7=50
+"Korolkov_Riener_?, 47",n6r/b7/1R4R1/2k5/2pppppp/8/1PPPPPP1/r4NK1 w - -,b2b4,,b2b4=50
+"Krug, P.._Engine, Crackers2_Nr.20, Studie 2018, 48",r1n5/k3pp2/2Rr4/1p6/1p6/p4pp1/QP4Pn/4RBK1 w - -,e1c1,,e1c1=100
+"Grigoriev, N.._EC2, Nr.3_N. Grigoriev 1792 bm+am, 49",8/1pp1p3/6p1/3P4/pP3P2/8/k1K3P1/8 b - -,c7c6,,c7c6=100
+"J, P.._How, long?_CCC, Crystal, 50",8/6p1/5p2/k5p1/P7/2K2r1P/3R1P2/8 w - -,c3c2,,c3c2=100
+"Berger, Peter_Single, Best_+Avoid ...Bc6?, 51",3n1k2/p2B4/Pp1P2pp/1P1ppp2/7P/4P1P1/5PK1/8 w - -,f2f4,,f2f4=100
+"Combusken, Will_Counter, BlackWin?_Franks Turnier, WE CSS, 52",rr4k1/3nb1pp/4pn2/2ppP1B1/pP6/P1PP4/5PPP/R3RNK1 b - -,d7e5,,d7e5=10
+"IQ, 45._Geänderte, Stellung?_?, 53",r7/1b1r4/k1p1p1p1/1p1pPpPp/p1PP1P1P/PP1K4/8/4Q3 w - -,e1a5,,e1a5=50
+"6, Steiner_puzzle, ?._Chessqueen CCC, 54",r7/8/8/5bk1/8/5B2/5RPP/6K1 b - -,a8a1,,a8a1=10
+"Acase, CCC_After 10, moves of_Yuri Bazlow 2019, 55",nq6/pPpB4/2K5/1P2BN2/3Pk2p/5p2/8/6bN w - -,b5b6,,b5b6=50
+"Yuri Bazlov, Russia_?_1st Prize Mikitovics 70 JT 2019 sect.dr, 56",R3K1Bq/pPp1B1N1/8/1P5p/1rnP4/4kp2/8/6bN w - -,g7f5,b7b8q,g7f5=10
+"PervakovO, WhiteM+W_Acase, Cooked_1.sp.p Averbach-80 JT EBUR, 57",B7/4p3/p1Pp2Pp/3pP2k/4r3/Kp6/1PbP1P2/8 w - -,d2d3,,d2d3=100
+"Zemljanski, Y.I._Originalstellung, Acase h6_Tsjechover-90 MT Shakhmaty Peterbu, 58",r5b1/7P/p7/2B4p/rp1R4/4N1P1/pk6/3K4 w - -,d4d2,,d4d2=5
+"Original, Partie?_Festung, Suite?_ACT4 69, 59",1q1k4/1n1p1b2/p1pPp1p1/r1P1PpPp/p1P2P1N/P1QK4/8/4B3 w - -,c3a5,,c3a5=10
+"Ljubicic, L.._Blass, U.._ICCF 2014 corr. WM, 60",3r4/6bk/R6p/3Bp2P/4P1N1/p5P1/5PK1/r7 b - -,d8e8,,d8e8=50
+"Eigenmann, W._NN, Ethereal14_CSS, 61",7k/Bp1R1b1p/1p2pK1n/8/4P1P1/6pB/4p3/8 w - -,a7b8,,a7b8=50
+"Hasek=J_(=0340.87b4b8)_2.p L'Italia Scacchistica#287, 62",rkb5/1p6/pBp5/PPPp4/1K1Pp1P1/4Pp1p/5P1P/8 w - -,b6a7,,b6a7=50
+"Koranyi=A_(=0062.47e1h8)_.c Arguelles JT Problemas (SEPA), 63",6bk/5pp1/3N1p1b/8/4p1p1/5PPp/4pPNP/4K3 w - -,g2h4,,g2h4=100
+"Formela=M_(=0001.37f3d6) U2_Sinfonie Scacchistiche#1097, 64",8/p1p3p1/1p1kpp2/6Pp/3N1P2/5K2/7P/8 w - -,g5g6,,g5g6=50
+"Popov=A_(=0144.48b5d4)_Zadachy i Etyudy, 65",3N1B2/p2p4/n4p2/pK2p3/3kp3/1P2RPp1/3PP2p/b7 w - -,e3d3,,e3d3=50
+"Gatti=D_(=0010.57g4b1)_Caputto-95 JT 7th UAPA internet ty#20, 66",8/3p2p1/2pp2P1/1p1p2P1/6KP/p5P1/4B1P1/1k6 w - -,e2c4,,e2c4=50
+"Timman=J_(=0871.54g8e8)_1.p Problem Paradise#081, 67",r1rbk1K1/p7/Pp1P2R1/1b4N1/5Bp1/2PR2P1/2P4p/8 w - -,g6g7,,g6g7=50
+"Gatti=D_(=1093.13b7d7)_Best Problems, 68",6Q1/PK1kn3/p1p2b2/1bb1b3/6p1/8/5b1b/8 w - -,a7a8b,,a7a8b=50
+"Gelly=M_(=0273.68h4f3)_Polish Chess Federation ty#0556, 69",8/2pB2p1/p1np2Pb/1p1P1Rp1/2p2p1K/5k1P/2PP1P2/1b1R4 w - -,h4h5,,h4h5=50
+"Gatti=D_(=4663.38c1a1)_Phenix 2024, 1403, 70",Q5r1/4p1PP/4P2p/1p4b1/8/4pp1q/p1p1p3/k1Kbr2n w - -,h7h8b,h7g8q,h7h8b=50

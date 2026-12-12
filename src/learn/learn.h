@@ -43,6 +43,14 @@ struct LearningMove {
     int               performance = 100;
 };
 
+// [SC:learning] The key of a position for the experience: the Zobrist key, without the 50 moves
+// rule adjustment of Position::key(). From 14 halfmoves without a capture or a pawn move that key
+// changes every 8 halfmoves: the TT needs it, but with it the experience of a position was split
+// by its clock (and in a repetition cycle the clock grows by 4 a round), so the same position
+// was found only with the clock in the same group. Entries saved with a clock below 14 have the
+// same key as before.
+inline ShashChess::Key learning_key(const ShashChess::Position& pos) { return pos.state()->key; }
+
 struct PersistedLearningMove {
     ShashChess::Key key{};
     LearningMove    learningMove;
@@ -145,7 +153,8 @@ class LearningData {
 
     void add_new_learning(ShashChess::Key key, const LearningMove& lm);
 
-    int probeByMaxDepthAndScore(ShashChess::Key key, const LearningMove*& learningMove);
+    // [SC:learning] Only the moves legal in 'pos' (see the definition)
+    int probeByMaxDepthAndScore(const ShashChess::Position& pos, const LearningMove*& learningMove);
     const LearningMove*        probe_move(ShashChess::Key key, ShashChess::Move move);
     std::vector<LearningMove*> probe(ShashChess::Key key);
     static void                sortLearningMoves(std::vector<LearningMove*>& learningMoves);
