@@ -60,8 +60,6 @@ namespace {
 
 using namespace Explain;
 
-constexpr int ClassicalPawns[PIECE_TYPE_NB] = {0, 1, 3, 3, 5, 9, 0, 0};
-
 std::string piece_str(Piece pc, Square s) {
     return std::string(1, PieceToChar[pc]) + UCIEngine::square(s);
 }

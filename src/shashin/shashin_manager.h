@@ -37,7 +37,7 @@ namespace Eval {
 namespace NNUE {
 class Network;
 struct AccumulatorCaches;
-struct AccumulatorStack;  // Forward dec necessaria
+class AccumulatorStack;  // Forward dec necessaria
 }
 }
 

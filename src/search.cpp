@@ -1366,7 +1366,7 @@ Value Search::Worker::search(
     if (!rootNode && (alpha < VALUE_DRAW || (antiDancing && true))
         && pos.upcoming_repetition(ss->ply))
     {
-        if (antiDancing && alpha >= VALUE_DRAW) [[unlikely]]
+        if (antiDancing && alpha >= VALUE_DRAW)
         {
             return value_draw(nodes);
         }
@@ -1397,7 +1397,6 @@ Value Search::Worker::search(
     Piece movedPiece;
 
     bool disableNMAndPC = false;
-    bool expectedPVNode = false;
     int  sibs           = 0;
 
     SearchedList capturesSearched;
@@ -1556,14 +1555,13 @@ Value Search::Worker::search(
             eval = expTTValue;
     }
 
-    if (!expectedPVNode)
-        // Set up the improving flag, which is true if current static evaluation is
-        // bigger than the previous static evaluation at our turn (if we were in
-        // check at our previous move we go back until we weren't in check) and is
-        // false otherwise. The improving flag is used in various pruning heuristics.
-        // Similarly, opponentWorsening is true if our static evaluation is better
-        // for us than at the last ply.
-        improving = ss->staticEval > (ss - 2)->staticEval;
+    // Set up the improving flag, which is true if current static evaluation is
+    // bigger than the previous static evaluation at our turn (if we were in
+    // check at our previous move we go back until we weren't in check) and is
+    // false otherwise. The improving flag is used in various pruning heuristics.
+    // Similarly, opponentWorsening is true if our static evaluation is better
+    // for us than at the last ply.
+    improving         = ss->staticEval > (ss - 2)->staticEval;
     opponentWorsening = ss->staticEval > -(ss - 1)->staticEval;
 
     // Hindsight adjustment of reductions based on static evaluation difference
@@ -1653,10 +1651,7 @@ Value Search::Worker::search(
             if (expTTValue < alpha)
                 disableNMAndPC = true;
             if (expTTValue > alpha && expTTValue < beta)
-            {
-                expectedPVNode = true;
-                improving      = true;
-            }
+                improving = true;
         }
         // expTTMove, Move::none() when the experience is not deep enough: before, with
         // learningMove->move, capture_stage(Move::none()) was called (assert in debug builds)
@@ -2610,7 +2605,7 @@ Value Search::Worker::qsearch(Position& pos, Stack* ss, Value alpha, Value beta)
     // Check if we have an upcoming move that draws by repetition
     if ((alpha < VALUE_DRAW || (antiDancing && true)) && pos.upcoming_repetition(ss->ply))
     {
-        if (antiDancing && alpha >= VALUE_DRAW) [[unlikely]]
+        if (antiDancing && alpha >= VALUE_DRAW)
         {
             return value_draw(nodes);
         }

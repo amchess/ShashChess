@@ -625,7 +625,14 @@ ifeq ($(COMP),clang)
 endif
 
 ifeq ($(TARGET_KERNEL),Darwin)
-	mac_target_flags := -mmacosx-version-min=10.15
+# Apple silicon needs macOS 11.0 anyway, and the libc++ of recent Xcode versions warns in
+# every file when the target is older. To change it: make ... MACOSX_VERSION_MIN=x.y
+	ifeq ($(arch),arm64)
+		MACOSX_VERSION_MIN ?= 11.0
+	else
+		MACOSX_VERSION_MIN ?= 10.15
+	endif
+	mac_target_flags := -mmacosx-version-min=$(MACOSX_VERSION_MIN)
 	ifneq ($(arch),any)
 		mac_target_flags += -arch $(arch)
 	endif

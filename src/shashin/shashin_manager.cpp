@@ -37,7 +37,7 @@ ShashinManager::ShashinManager(const ShashinParams& params_) :
 
 // ... Logic Functions ...
 
-__attribute__((hot)) bool ShashinManager::useMoveGenCrystalLogic() const {
+bool ShashinManager::useMoveGenCrystalLogic() const {
     const auto& s = state.staticState;
     // Uso l'helper per chiarezza e sicurezza
     return ShashChess::isInRange(state.dynamicBase.currentRange, ShashinPosition::MIDDLE_LOW_TAL,
@@ -45,7 +45,7 @@ __attribute__((hot)) bool ShashinManager::useMoveGenCrystalLogic() const {
         && s.kingDanger;
 }
 
-__attribute__((hot)) bool ShashinManager::useStep17CrystalLogic() const {
+bool ShashinManager::useStep17CrystalLogic() const {
     const auto& s = state.staticState;
 
     if (__builtin_expect((state.dynamicBase.currentRange == ShashinPosition::CAPABLANCA)
