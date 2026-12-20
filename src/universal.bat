@@ -2,7 +2,7 @@
 setlocal enableextensions enabledelayedexpansion
 
 REM ==========================================================================
-REM  universal.bat  -  ShashChess 43  -  binario UNIVERSAL x86-64 (MinGW/MSYS2)
+REM  universal.bat  -  ShashChess 43.1  -  binario UNIVERSAL x86-64 (MinGW/MSYS2)
 REM  Da lanciare DENTRO la cartella "src" del sorgente.
 REM
 REM  ARCH=x86-64-universal compila 8 slice

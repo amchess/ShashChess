@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==========================================================================
-#  universal.sh  -  ShashChess 43  -  binario UNIVERSAL x86-64 (Linux / GCC)
+#  universal.sh  -  ShashChess 43.1  -  binario UNIVERSAL x86-64 (Linux / GCC)
 #  Da lanciare DENTRO la cartella "src" del sorgente.
 #
 #  ARCH=x86-64-universal compila 8 slice

@@ -540,7 +540,7 @@ the verdict can still differ from the best move found by a search (`go`). The tr
 search.
 
 **In check** a position is not quiescent: with `UCI_ShowWDL` true `eval` prints only the quiescence block
-(up to ShashChess 43 an analysis marked as indicative was printed). Without `UCI_ShowWDL` the output in
+(up to ShashChess 43.1 an analysis marked as indicative was printed). Without `UCI_ShowWDL` the output in
 check is still `Final evaluation: none (in check)`.
 
 **Units and point of view.** The NNUE mechanistic trace, the strategic synthesis and the final
