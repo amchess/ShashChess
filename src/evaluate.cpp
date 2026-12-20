@@ -43,8 +43,22 @@
 #include "uci.h"
 #include "nnue/nnue_accumulator.h"
 #include "wdl/win_probability.h"
+#include "ontology/ontology.h"  // [SC:ontology]
+#include "quiescence.h"         // [SC:quiescence]
 
 namespace ShashChess {
+
+// [SC:ontology] Constants of the blend of evaluate(): the generic part of the evaluation that a
+// chess school may change (parameters of the concept "Blend"). The base ontology keeps exactly
+// these values.
+namespace {
+int ComplexityOptimism = 476;    // optimism += optimism * complexity / ComplexityOptimism
+int ComplexityDamping  = 18236;  // nnue -= nnue * complexity / ComplexityDamping
+int MaterialPawnWeight = 534;    // material = MaterialPawnWeight * pawns + non-pawn material
+int MaterialDivisor    = 91000;  // v = nnue + (nnue * material + optimism * OptimismWeight) / it
+int OptimismWeight     = 7675;
+int Rule50Divisor      = 199;  // v -= v * rule50 / Rule50Divisor
+}
 
 // Evaluate is the evaluator for the outer world. It returns a static evaluation
 // of the position from the point of view of the side to move.
@@ -68,18 +82,38 @@ Value Eval::evaluate_unchecked(const Eval::NNUE::Network&     network,
 
     auto [psqt, positional] = network.evaluate(pos, accumulators, caches);
 
+    // [SC:ontology] Weights of the network outputs (concepts NetMaterial and NetPositional)
+    if (Ontology::NetWeightsActive)
+    {
+        const int phase = Ontology::game_phase(pos);
+        psqt            = psqt * Ontology::interpolate({Ontology::ConceptWeights[Ontology::W_PSQT][0],
+                                             Ontology::ConceptWeights[Ontology::W_PSQT][1]},
+                                            phase)
+             / 100;
+        positional =
+          positional
+          * Ontology::interpolate({Ontology::ConceptWeights[Ontology::W_POSITIONAL][0],
+                                   Ontology::ConceptWeights[Ontology::W_POSITIONAL][1]},
+                                  phase)
+          / 100;
+    }
+
     Value nnue = psqt + positional;
 
     // Blend optimism and eval with nnue complexity
     int nnueComplexity = std::abs(psqt - positional);
-    optimism += optimism * i64(nnueComplexity) / 476;
-    nnue -= nnue * i64(nnueComplexity) / 18236;
+    optimism += optimism * i64(nnueComplexity) / ComplexityOptimism;
+    nnue -= nnue * i64(nnueComplexity) / ComplexityDamping;
 
-    int material = 534 * pos.count<PAWN>() + pos.non_pawn_material();
-    int v        = nnue + (nnue * i64(material) + optimism * i64(7675)) / 91000;
+    // [SC:ontology] Principles of the active chess school (none with the base ontology)
+    if (Ontology::has_principles())
+        nnue += Ontology::school_value(pos);
+
+    int material = MaterialPawnWeight * pos.count<PAWN>() + pos.non_pawn_material();
+    int v        = nnue + (nnue * i64(material) + optimism * i64(OptimismWeight)) / MaterialDivisor;
 
     // Damp down the evaluation linearly when shuffling
-    v -= v * pos.rule50_count() / 199;
+    v -= v * pos.rule50_count() / Rule50Divisor;
 
     // Guarantee evaluation does not hit the tablebase range
     v = std::clamp(v, VALUE_TB_LOSS_IN_MAX_PLY + 1, VALUE_TB_WIN_IN_MAX_PLY - 1);
@@ -2545,6 +2579,18 @@ std::string Eval::trace(Position& pos, const Eval::NNUE::Network& network, bool 
     if (pos.checkers() && !showWDL)
         return "Final evaluation: none (in check)";
 
+    // [SC:quiescence] The analysis of the master trace (UCI_ShowWDL) is static: it has a meaning
+    // only in a quiescent position (no check, no tactic of the side to move, no threat of the
+    // opponent). Otherwise the trace says why and stops there (quiescence.h). The plain trace
+    // keeps the Stockfish format.
+    QuiescenceReport quiescence;
+    if (showWDL)
+    {
+        quiescence = analyze_quiescence(pos);
+        if (quiescence.status != QuiescenceReport::Quiescent)
+            return "\n" + quiescence_summary(quiescence, pos) + quiescence_details(quiescence, pos);
+    }
+
     auto accumulators = std::make_unique<Eval::NNUE::AccumulatorStack>();
     auto caches       = std::make_unique<Eval::NNUE::AccumulatorCaches>(network);
 
@@ -2568,9 +2614,8 @@ std::string Eval::trace(Position& pos, const Eval::NNUE::Network& network, bool 
         // The technical sections are collected apart and printed after the verdict
         std::stringstream tech;
         tech << std::showpoint << std::noshowpos << std::fixed << std::setprecision(2);
-        if (pos.checkers())
-            tech << "*** " << color_name(pos.side_to_move())
-                 << " is in check: static values below are indicative only. ***\n";
+        tech << quiescence_details(quiescence, pos);  // [SC:quiescence]
+        tech << std::showpoint << std::noshowpos << std::fixed << std::setprecision(2);
         tech << '\n' << NNUE::trace(pos, network, *caches) << '\n';
 
         // Context of all the analyses below: NNUE insight, quiet probes of all the legal moves,
@@ -2628,11 +2673,30 @@ std::string Eval::trace(Position& pos, const Eval::NNUE::Network& network, bool 
         tech << analyze_king_safety(ctx, mr);
         tech << analyze_game_plans(ctx, mr);
 
+        // [SC:ontology] Principles of the active chess school, and the values that give the
+        // network concepts their verbal form (cp, White point of view)
+        Ontology::traceLog.clear();
+        const int             schoolUs = Ontology::school_value(pos, true);
+        Ontology::TraceValues tv;
+        auto set = [&](Ontology::Term t, Value whiteValue, bool valid) {
+            tv.cp[t]    = UCIEngine::to_cp(whiteValue, pos);
+            tv.valid[t] = valid;
+        };
+        set(Ontology::T_PSQT, Value(persp_syn * psqt_syn), true);
+        set(Ontology::T_POSITIONAL, Value(persp_syn * positional_syn), true);
+        set(Ontology::T_PLACEMENT, ctx.insight.familyPsq, ctx.insight.consistent);
+        set(Ontology::T_RELATIONS, ctx.insight.familyThreat, ctx.insight.consistent);
+        set(Ontology::T_PAWNPAIRS, ctx.insight.familyPair, ctx.insight.consistent);
+        set(Ontology::T_SCHOOL, Value(persp_syn * schoolUs), true);
+        tech << Ontology::technical(pos);
+
         // Output order: the plain-language verdict first, then all the technical parameters
         ss << "\n*** Reading guide: the MASTER'S VERDICT (plain language) comes first; all the "
               "technical parameters it is based on follow after the separator. ***\n\n";
+        ss << quiescence_summary(quiescence, pos) << "\n";  // [SC:quiescence]
         ss << compose_verdict(ctx, mr, winProbWhite, wdl, v_white,
                               std::abs(psqt_syn - positional_syn));
+        ss << "\n" << Ontology::verbalize(pos, tv);  // [SC:ontology] the school's view
         ss << "\n\n"
            << "################################################################\n"
            << "####            TECHNICAL PARAMETERS AND DETAILS            ####\n"
@@ -2659,6 +2723,35 @@ std::string Eval::trace(Position& pos, const Eval::NNUE::Network& network, bool 
     }
 
     return ss.str();
+}
+
+// [SC:ontology] Attaches the constants of the blend of evaluate() to the concept "Blend" of the
+// ontology. Names are the words of the .ont files ("param OptimismWeight = 7000"); the ranges keep
+// the formula well defined (no division by zero).
+void Eval::register_parameters() {
+    auto add = [](const char* name, int* d, int lo, int hi, const char* doc) {
+        Ontology::Parameter p;
+        p.name      = name;
+        p.conceptId = "Blend";
+        p.kind      = Ontology::ParamKind::Int;
+        p.data      = d;
+        p.size      = 1;
+        p.lo        = lo;
+        p.hi        = hi;
+        p.doc       = doc;
+        Ontology::add_parameter(std::move(p));
+    };
+    add("ComplexityOptimism", &ComplexityOptimism, 1, 1000000,
+        "optimism grows by optimism * complexity / this (complexity = |psqt - positional|)");
+    add("ComplexityDamping", &ComplexityDamping, 1, 10000000,
+        "the network output shrinks by output * complexity / this");
+    add("MaterialPawnWeight", &MaterialPawnWeight, 0, 10000,
+        "weight of a pawn in the material that scales the evaluation");
+    add("MaterialDivisor", &MaterialDivisor, 1, 10000000,
+        "v = nnue + (nnue * material + optimism * OptimismWeight) / this");
+    add("OptimismWeight", &OptimismWeight, 0, 1000000, "weight of the optimism in the blend");
+    add("Rule50Divisor", &Rule50Divisor, 100, 100000,
+        "damping for shuffling: v -= v * rule50 / this (>= 100: the sign never flips)");
 }
 
 }  // namespace ShashChess

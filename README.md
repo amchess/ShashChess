@@ -420,6 +420,66 @@ Strategical algorithm (for quiescent positions)
 
 Defense position/algorithm (the "reversed colors" Tal)
 
+### Chess School
+A string, default `base`: the **chess school** the evaluation thinks with. `base` is the base ontology,
+i.e. the evaluation exactly as it is. Otherwise the path of a file in `.ont` format that specialises or
+extends the base ontology.
+
+The generic part of the evaluation is described as an **ontology**: a tree of concepts with their
+weights, the constants of `evaluate()` and the principles. In ShashChess it has two kinds of concepts:
+
+- the concepts of the **NNUE network**: its two outputs, `NetMaterial` (PSQT, material and placement)
+  and `NetPositional` (the layer stacks, positional judgement), whose weights scale the outputs in
+  `evaluate()`, and its three input families (piece placement, piece relations, pawn pairs), which the
+  NNUE Explainer measures in the trace;
+- the **chess concepts** (Pieces > MinorPieces > Knights ..., PawnStructure, KingSafety, Space ...), the
+  same as in Alexander, so that a school file is portable between the two engines.
+
+A school, written by a chess master together with a programmer, can
+
+- re-weight the concepts (`weight NetPositional = 105 100`, percent in the middlegame and in the endgame),
+- change the constants of the blend of `evaluate()` (`param OptimismWeight = 7000`; each has a valid range),
+- add its own concepts and up to hundreds of **principles**: declarative rules "when <condition on the
+  position> then <score>, and say it this way", for example
+
+  ```
+  principle CAPA-004
+    name    "Rook on the seventh rank"
+    concept Rooks
+    when    rooks_on_seventh(us) >= 1
+    scale   rooks_on_seventh(us)
+    score   20cp 35cp
+    say     "{Side} controls the seventh rank ({where}): the enemy pawns and king are tied down."
+  end
+  ```
+
+- relate its concepts: a concept *holds* (is realised) for a side under a condition, and concepts are
+  linked by `is_a`, `part_of`, `requires` (a precondition of their principles), `favours`, `opposes` or any
+  named relation,
+- make its principles defeasible, as a master's knowledge is: exceptions (`except`), alternatives in a
+  `group` where the one with the highest `priority` prevails, principles that `override` others,
+  principles that `require` another principle or concept,
+- extend another school (`extends "Capablanca.ont"`), so that the knowledge is layered: base, a national
+  school, a player, a period of his career.
+
+The principles of the school are added to the output of the network, before the blend of `evaluate()`:
+the engine plays with them. A school always **extends** the base ontology and never overwrites it: it
+cannot remove base concepts or relations nor change their taxonomy, and `base` restores exactly the
+original evaluation. On loading, an `info string` says what was kept, added and specialised; errors are
+reported as `info string Chess School: <file>:<line>: <message>` and the faulty directive is skipped.
+Change school before a game (then `ucinewgame`), not during a search.
+
+The UCI command `ontology` prints the active ontology in `.ont` format; with `base` it is the base ontology,
+with every concept, constant and the vocabulary of the facts the principles can use
+([examples/base.ont](examples/base.ont)). With `UCI_ShowWDL`, `eval` adds the school's view to the trace
+(see [The school's view](#the-schools-view)).
+
+Examples: [Capablanca.ont](examples/Capablanca.ont) (an illustrative sample of 18 principles, a template
+for a master's formalisation) and [Capablanca-Endgame.ont](examples/Capablanca-Endgame.ont) (a school that
+extends it). The format, the differences from Alexander and the workflow from the master's words to the file
+are in [doc/ChessSchoolOntology.md](doc/ChessSchoolOntology.md); the object model is drawn in
+[doc/ChessSchoolOntologyClassDiagram.svg](doc/ChessSchoolOntologyClassDiagram.svg).
+
 ## Acknowledgments
 
 - Kozlov Sergey Aleksandrovitsch for his very interesting patch and code on Sugar engine
@@ -451,10 +511,13 @@ the option `UCI_ShowWDL`:
 
 - `UCI_ShowWDL` **false**: the short trace, i.e. the NNUE mechanistic trace and three evaluation lines.
   In check the output is the single line `Final evaluation: none (in check)`.
-- `UCI_ShowWDL` **true**: the full analysis, in this order:
-  1. a reading guide;
+- `UCI_ShowWDL` **true**: first the quiescence of the position (see [Quiescence](#quiescence)). If the
+  position is not quiescent, only that block and its details are printed; otherwise the full analysis,
+  in this order:
+  1. a reading guide and the quiescence block;
   2. **the Master's Verdict**: the position explained in plain language, for the player
-     (see [The Master's Verdict](#the-masters-verdict));
+     (see [The Master's Verdict](#the-masters-verdict)), followed by the school's view when a
+     *Chess School* is active (see [The school's view](#the-schools-view));
   3. the separator
 
      ```
@@ -464,26 +527,71 @@ the option `UCI_ShowWDL`:
      ################################################################
      ```
 
-  4. **the technical parameters** the verdict is built from: NNUE mechanistic trace, Shashin static
-     analysis, strategic synthesis, advanced Shashin modules
+  4. **the technical parameters** the verdict is built from: quiescence analysis, NNUE mechanistic
+     trace, Shashin static analysis, strategic synthesis, advanced Shashin modules, chess school
      (see [Technical parameters and details](#technical-parameters-and-details)).
 
 **It is a static analysis.** `eval` does not search. Every value comes from the NNUE static
 evaluation; every move and every "what if" (a trade, a pass) is resolved only by a small quiescence
-search (depth 8, captures with SEE >= 0, all evasions when in check, at most 20000 nodes). Tactical
-blows beyond the captures on the board are not seen: the plan of the verdict can differ from the
-best move found by a search (`go`). The trace never changes the search.
+search (depth 8, captures with SEE >= 0, all evasions when in check, at most 20000 nodes). A static
+analysis has a meaning only in a **quiescent** position, so with `UCI_ShowWDL` `eval` first checks it
+(see [Quiescence](#quiescence)) and produces the analysis only if the position is quiescent. The plan of
+the verdict can still differ from the best move found by a search (`go`). The trace never changes the
+search.
 
-**In check** (with `UCI_ShowWDL` true) the analysis is printed too: the verdict focuses on the
-answer to the check, and the technical part opens with
-`*** <side> is in check: static values below are indicative only. ***`. Up to ShashChess 41.2 the
-output in check was always `Final evaluation: none (in check)`.
+**In check** a position is not quiescent: with `UCI_ShowWDL` true `eval` prints only the quiescence block
+(up to ShashChess 43 an analysis marked as indicative was printed). Without `UCI_ShowWDL` the output in
+check is still `Final evaluation: none (in check)`.
 
 **Units and point of view.** The NNUE mechanistic trace, the strategic synthesis and the final
 evaluation are in pawns (cp/100, UCI scale), the legal moves and the advanced modules in centipawns
 (`cp`, UCI scale). The NNUE mechanistic trace is from White's point of view unless a line says
 otherwise (piece values: the owner's view; legal moves: the mover's). The advanced modules and the
 verdict are addressed to the side to move ("you", "your").
+
+## Quiescence
+
+Static analysis (the evaluation, the Master's Verdict, the school's view, the technical modules)
+describes a position correctly only if nothing is pending on the board. With `UCI_ShowWDL`, `eval`
+therefore first decides whether the position is **quiescent**:
+
+> A position is quiescent when the side to move has a legal move and is not in check, the side to move
+> has no **tactic**, and the opponent has no **threat**. A tactic is a move (quiet, check or capture)
+> that, against every reply, mates or wins material (at least a pawn), the captures and checks that
+> follow included, and whose gain survives the defender's quiet resources. A threat is a tactic the
+> opponent would have if the side to move passed: quiet threats (forks, double attacks, discovered
+> attacks, mate threats) are included.
+
+If the position is quiescent, the trace opens with the block below and continues as usual. If it is
+not, the block says why and **the static analysis is not produced**, because it would describe a position
+in flux; only the details of the algorithm follow. Search the position (`go`) instead.
+
+```
+================================================================
+>>> QUIESCENCE: NOT QUIESCENT <<<
+  - Black threatens, if it were its move: d4c2 e1d1 c2a1, winning 500 cp of material.
+STATIC ANALYSIS HAS NO MEANING HERE, so it is not produced: the evaluation, the
+Master's Verdict, the school's view and the technical modules would describe a
+position in flux. Search the position (go), or evaluate the quiet position that
+follows the forced play.
+================================================================
+```
+
+The algorithm (the side to move is "us"; every step is printed in `=== QUIESCENCE ANALYSIS ===`):
+
+| Step | What it does |
+|------|--------------|
+| 0. Terminal | No legal move: checkmate or stalemate (status **TERMINAL**). |
+| 1. Check | Us in check: the reply is forced, not quiescent. |
+| 2. Tactics of us | Tactical search: every legal move of ours, every legal reply, then a quiescence search for us (captures with SEE >= 0 and promotions, and at its first ply the quiet checks, so that mates in two and forks with check are seen; all evasions in check; no legal move in check is mate). Alpha-beta on the material only (P 100, N 300, B 300, R 500, Q 900): the positional judgement of the network would make any move look like a gain. A material gain of at least a pawn is then **verified** by a null-window search of five full plies, which gives the defender its quiet resources (in the Ruy Lopez, 4.Bxc6 dxc6 5.Nxe5 seems to win a pawn and is refuted by 5...Qd4); a gain that does not survive it is reported as refuted. |
+| 3. Threats of them | The same search for the opponent after a null move. |
+| 4. Tension | The even exchanges available to us (SEE = 0): reported, they do not change the material. |
+| 5. Verdict | **QUIESCENT** only if steps 0-3 find nothing, otherwise **NOT QUIESCENT** with the reasons. |
+
+The horizon is two full plies plus the captures and checks that follow (five plies for the
+verification): combinations that need two quiet moves of the attacker are not "static" any more and are
+left to the search. The search uses the material only, not the network: it costs a few thousand nodes.
+The quiescence filter applies to the trace of `UCI_ShowWDL`; the plain trace keeps the Stockfish format.
 
 ## The Master's Verdict
 
@@ -502,16 +610,35 @@ It opens with `>>> COMPLETE HUMAN EVALUATION (The Master's Verdict) <<<` and
 | **IN A NUTSHELL** | The position and the plan in one sentence. | The summary to remember. |
 
 With a forced mate (for or against the side to move) the verdict is short: the evaluation, the plan
-and the summary. With no legal move it says CHECKMATE or STALEMATE.
+and the summary. With no legal move (checkmate, stalemate) there is no verdict: the quiescence block
+says TERMINAL.
+
+### The school's view
+
+With a *Chess School* other than `base`, the verdict is followed by a section that opens with a line of
+64 `=` and `>>> THE SCHOOL'S VIEW: <school> <<<`, and ends with a line of 64 `=`:
+
+| Section | What it says |
+|---------|--------------|
+| **EMPHASIS** | The concepts the school weights differently from the base (percent, middlegame/endgame). |
+| **HOW THE SCHOOL READS THE POSITION** | The network concepts that matter here (its two outputs, its three input families), in the words of the school, and the concepts of the school that are realised. |
+| **PRINCIPLES OF THE SCHOOL THAT APPLY** | Every principle that applies, for each side: value (cp), its sentence with the squares it is about, and its source (game, book). |
+| **EXCEPTIONS, PRIORITIES AND REQUIREMENTS** | The principles that are relevant but do not apply, and why: their exception holds, a stronger principle prevails, or a concept or principle they require is missing. |
+| **CONNECTIONS BETWEEN THE CONCEPTS** | The relations of the ontology that are visible in the position (a concept that favours, opposes or still lacks another). |
+| **IN THE SCHOOL'S WORDS** | Which side the principles of the school favour, and by how much. |
+
+With `base` this section is not printed and the output is the same as before.
 
 ## Technical parameters and details
 
 | Block | Content |
 |-------|---------|
+| **QUIESCENCE ANALYSIS** | *New*: the steps of the quiescence algorithm (see [Quiescence](#quiescence)): terminal position, check, the tactics of the side to move and the threats of the opponent (line, material won or mate, refuted gains, nodes), the tension, the verdict. It opens the technical part. |
 | **NNUE MECHANISTIC TRACE** | The network (HalfKAv2_hm + FullThreats + PP_3Wide, 8 layer stacks) explained on this position, with the accumulators rebuilt to reproduce the engine output exactly: raw output = PSQT + positional. 1. piece values (evaluation lost if the piece is removed); 2. piece roles (value, activity, efficiency: Keystone, Active, Standard, Passive, Liability, Blindspot); 3. the layer stack used (piece count, phase); 4. what every layer stack thinks of the position; 5. input feature families (Shapley attribution: piece relations, pawn structure, placement); 6. key piece relations (attacks and defences that help or hurt); 7. pawn structure as seen by the network (pawn pairs); 8. pressure map; 9. virtual piece insertion (latent outposts); 10. pairwise synergy; 11. the same in natural language (SCAP framework) and in compact form. |
 | **SHASHIN STATIC ANALYSIS** | Piece activity (Makogonov principle, worst unit marked); legal moves ordered by static activity (quiet evaluation: captures resolved). |
 | **STRATEGIC SYNTHESIS** | Evaluation, win probability, WDL and Shashin zone; drawability and volatility; strategic directives; a training snippet for each level of player. |
 | **Final static activity evaluation** | Evaluation (pawns, White), WDL, Shashin zone. |
+| **CHESS SCHOOL** | *New*, at the end: the active school and the files it is made of, the number of principles and of constants changed, the concepts realised by each side, and the table of the relevant principles (concept, side, outcome: applied, exception, overridden or blocked, by what, MG, EG, total, scale, squares). With `base` one line says that the original evaluation is in use. |
 | **ADVANCED SHASHIN MODULES** | Shashin strategic directive; structural and dynamic flags; threats and prophylaxis (what if the side to move passed, the opponent's ideas); space and zone of action; knight outposts; color complexes; piece importance and trade advisory; files; structure and pawn breaks; tension management; king safety and prophylaxis; game plans and piece maneuvers (candidates with their quiet value, gain against passing and the NNUE explanation). |
 
 The formal syntax (EBNF) and the semantics of every section are in
@@ -522,8 +649,14 @@ The formal syntax (EBNF) and the semantics of every section are in
 - Read the output up to the `readyok` that answers an `isready` sent right after `eval`: the last
   line depends on the version and on `UCI_ShowWDL` (from ShashChess 42 the advanced modules follow
   `*** Note: Static activity analysis based on current piece placement ***`).
+- With `UCI_ShowWDL` the output opens with a block between two lines of 64 `=` that starts with
+  `>>> QUIESCENCE: <status> <<<`, where the status is `QUIESCENT`, `NOT QUIESCENT` or `TERMINAL`. Only
+  with `QUIESCENT` does the static analysis follow; otherwise only `=== QUIESCENCE ANALYSIS ===` follows.
 - The verdict is everything before the `TECHNICAL PARAMETERS AND DETAILS` separator: it starts after
   `>>> COMPLETE HUMAN EVALUATION (The Master's Verdict) <<<` and ends with a line of 64 `=`.
+  With a chess school, the line of 64 `=` and `>>> THE SCHOOL'S VIEW: ... <<<` that follow open the
+  school's view, which also ends with a line of 64 `=`. The technical part opens with
+  `=== QUIESCENCE ANALYSIS: QUIESCENT ===` and ends with `=== CHESS SCHOOL: ... ===`.
 - The Shashin static analysis keeps the titles and the beginning of the lines of ShashChess 41.2
   (`White pieces (worst to best static activity):` with the `<-- Worst unit (Makogonov)` mark,
   `Legal moves ordered by static activity (best first):`, the final note); the legal moves are now
@@ -531,7 +664,7 @@ The formal syntax (EBNF) and the semantics of every section are in
   synthesis comes between the legal moves and the final evaluation; the advanced modules start with
   a line of 64 `=` and the title `=== ADVANCED SHASHIN MODULES ===` and run to the end. The NNUE
   mechanistic trace replaces the NNUE trace of the previous versions.
-- In check the technical part opens with `*** <side> is in check: static values below are indicative only. ***`.
+- In check, and in any position that is not quiescent, there is no static analysis: see the first item.
 
 # ShashChess vs Stockfish Evaluation Trace Comparison
 

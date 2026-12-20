@@ -1,0 +1,262 @@
+# =================================================================================================
+# ShashChess - Chess School ontology: CAPABLANCA (example)
+#
+# ILLUSTRATIVE school: it shows how a GM's principles are formalised. The principles below are a
+# small sample of well-known ideas associated with Capablanca's play and teaching, written by the
+# ShashChess developers as a template; they are NOT the principles extracted by the GM, which will
+# replace/extend them (same syntax: one 'principle ... end' block per principle).
+#
+# Usage:  setoption name Chess School value examples/Capablanca.ont
+#         position fen ... / eval      -> "THE SCHOOL'S VIEW" section in the trace
+#         ontology                     -> the whole active ontology (base + this school)
+# Format: doc/ChessSchoolOntology.md
+#
+# The same school exists for Alexander: the chess concepts, the features and the principles are
+# the same; sections 1-3 differ, because ShashChess evaluates with an NNUE network. Scores are in
+# cp (the 'cp' suffix), the unit both engines share.
+# =================================================================================================
+
+school      "Capablanca"
+extends     base
+author      "ShashChess developers (template for the GM's formalisation)"
+description "Clarity, harmony of the pieces, simplification and endgame technique."
+verbal_threshold 15
+
+# -------------------------------------------------------------------------------------------------
+# 1. EMPHASIS: weights of the concepts (percent, middlegame endgame). 100 = base engine.
+#    The network outputs are scaled in evaluate(); the chess concepts weigh the principles of their
+#    branch (Pieces -> Knights, Rooks ...).
+# -------------------------------------------------------------------------------------------------
+weight NetPositional = 105 100   # harmony of the pieces: the positional judgement counts a little more
+weight PassedPawns   = 100 115   # the endgame is where advantages are converted
+weight KingSafety    = 95  100   # less attacking romanticism, more positional clarity
+weight School        = 100 100   # weight of all the principles below
+
+# -------------------------------------------------------------------------------------------------
+# 2. PARAMETERS of evaluate() that the school sees differently (concept Blend)
+# -------------------------------------------------------------------------------------------------
+param OptimismWeight = 7000      # base 7675: a little less optimism, more objectivity
+
+# -------------------------------------------------------------------------------------------------
+# 3. VERBAL FORM of the network concepts in the voice of the school ({Leader} {Trailer} {value})
+# -------------------------------------------------------------------------------------------------
+concept NetPositional
+  say "{Leader}'s pieces cooperate better ({value} cp): harmony comes before any attack."
+end
+
+concept PawnPairFeatures
+  say "{Trailer} has the pawn weaknesses that will tell in the endgame ({value} cp)."
+end
+
+# -------------------------------------------------------------------------------------------------
+# 4. NEW CONCEPTS of the school (children of School or of any base concept)
+# -------------------------------------------------------------------------------------------------
+#    holds    : when the concept is REALISED for a side (used by 'requires' and by the verbal
+#               form of the relations); without 'holds' the state comes from its evaluation term
+#    relations: requires / part_of / favours / opposes <Concept> ["sentence"], or
+#               relation <any_name> <Concept> ["sentence"]
+concept EndgameTechnique parent School
+  name  "Endgame technique"
+  doc   "Converting advantages: king activity, passed pawns, simplification"
+  holds phase < 64 and queens_on == 0
+  say   "{Side} is playing the technical phase: precision now counts more than ideas."
+end
+
+concept Development parent School
+  name    "Development"
+  doc     "Pieces out before any adventure"
+  holds   undeveloped_minors(us) <= 1
+  favours Mobility "{Side}'s developed pieces are already active pieces."
+end
+
+concept Attack parent School
+  name     "Attack on the king"
+  doc      "An attack is justified only by a superior development"
+  holds    king_ring_attackers(us) >= 2
+  requires Development
+  favours  KingSafety "{Side}'s attack is backed by a safer king."
+  say      "{Side} has brought pieces against the enemy king."
+end
+
+# A relation between two concepts declared at top level (here: between two base concepts)
+relation PassedPawns favours EndgameTechnique "{Side}'s passed pawns are the trump of the technical phase."
+
+# -------------------------------------------------------------------------------------------------
+# 5. PRINCIPLES
+#    when   : condition (several 'when' lines are joined with 'and')
+#    scale  : optional multiplier (an integer expression)
+#    score  : mg eg, in cp (suffix 'cp'); without the suffix: internal units of the engine
+#    where  : feature whose squares fill {where} (default: the first one used in 'when')
+#    say    : verbal form: {Side} {Them} {value} {where} {scale} {name}
+#    except : exception (several 'except' lines are joined with 'or')
+#    requires  <concept|principle> : precondition (a concept that holds, a principle that applies)
+#    overrides <principle>         : when this principle applies, the other one is suspended
+#    group <name> + priority <n>   : alternatives: only the strongest applicable one counts
+#    The concept's own 'requires' (and its ancestors') are preconditions of its principles.
+#    All features are seen from the side evaluated ('us'); the principle is applied to both sides.
+# -------------------------------------------------------------------------------------------------
+
+principle CAPA-001
+  name    "Bishop pair in an open position"
+  concept Bishops
+  when    bishop_pair(us) and not bishop_pair(them)
+  when    open_files >= 2
+  score   15cp 35cp
+  say     "{Side} has the two bishops and the files are open: they will dominate the board."
+  source  "Chess Fundamentals, part I"
+end
+
+principle CAPA-002
+  name    "Bishop better than knight with pawns on both wings"
+  concept Bishops
+  when    bishops(us) == 1 and knights(us) == 0 and knights(them) == 1 and bishops(them) == 0
+  when    pawns_both_flanks and phase < 64
+  except  knight_outposts(them) >= 1      # unless the knight has an unassailable outpost
+  score   10cp 40cp
+  say     "With pawns on both wings, {Side}'s long-range bishop outclasses the knight."
+end
+
+principle CAPA-003
+  name    "Queen and knight better than queen and bishop"
+  concept Imbalance
+  when    queens(us) == 1 and queens(them) == 1 and rooks(us) + rooks(them) == 0
+  when    knights(us) == 1 and bishops(us) == 0 and bishops(them) == 1 and knights(them) == 0
+  score   20cp 25cp
+  say     "{Side} has queen and knight against queen and bishop: the more effective team."
+end
+
+principle CAPA-004
+  name    "Rook on the seventh rank"
+  concept Rooks
+  when    rooks_on_seventh(us) >= 1
+  scale   rooks_on_seventh(us)
+  score   20cp 35cp
+  say     "{Side} controls the seventh rank ({where}): the enemy pawns and king are tied down."
+end
+
+principle CAPA-005
+  name    "Doubled rooks on the open file"
+  concept Rooks
+  when    doubled_rooks(us) and rooks_open_file(us) >= 2
+  score   15cp 10cp
+  say     "{Side}'s rooks are doubled on the open file ({where})."
+end
+
+principle CAPA-006
+  name    "The king is a fighting piece in the endgame"
+  concept EndgameTechnique
+  when    queens_on == 0 and phase < 40
+  group   KingInEndgame                   # alternatives: the strongest applicable one prevails
+  priority 1
+  scale   4 - min(king_center_distance(us), 4)
+  score   0cp 12cp
+  say     "{Side}'s king steps towards the centre ({where}): in the endgame it must fight."
+end
+
+principle CAPA-007
+  name    "The king escorts the passed pawn"
+  concept EndgameTechnique
+  when    passed_pawns(us) >= 1 and phase < 48
+  when    king_passer_distance(us) <= 2
+  group   KingInEndgame
+  priority 2                              # escorting the passer beats mere centralisation
+  score   0cp 25cp
+  where   passer_rank(us)
+  say     "{Side}'s king supports the passed pawn on {where}."
+end
+
+principle CAPA-008
+  name    "Pawns on the colour opposite to the bishop"
+  concept Bishops
+  when    pawns_on_bishop_color(us) >= 3 and phase < 80
+  scale   pawns_on_bishop_color(us) - 2
+  score   -4cp -10cp
+  say     "{Side}'s pawns ({where}) stand on the colour of the own bishop, which becomes passive."
+end
+
+principle CAPA-009
+  name    "Simplify when ahead"
+  concept EndgameTechnique
+  when    material_diff(us) >= 2
+  scale   max(0, 14 - total_pieces)
+  score   3cp 6cp
+  say     "{Side} is ahead in material and every trade ({scale} so far) brings the win closer."
+end
+
+principle CAPA-010
+  name    "Queenside majority in the endgame"
+  concept EndgameTechnique
+  when    queenside_majority(us) and not queenside_majority(them) and phase < 64
+  score   0cp 20cp
+  say     "{Side}'s queenside majority ({where}) promises a distant passed pawn."
+end
+
+principle CAPA-011
+  name    "Knight anchored on an outpost"
+  concept Knights
+  when    knight_outposts(us) >= 1
+  scale   knight_outposts(us)
+  score   12cp 8cp
+  say     "{Side}'s knight on {where} cannot be driven away by pawns."
+end
+
+principle CAPA-012
+  name    "Develop before attacking"
+  concept Development
+  when    ply < 24 and undeveloped_minors(us) >= 2
+  scale   undeveloped_minors(us)
+  score   -10cp 0cp
+  say     "{Side} still has minor pieces at home ({where}): development first."
+end
+
+principle CAPA-013
+  name    "Early queen adventures"
+  concept Development
+  when    ply < 20 and queen_out_early(us)
+  score   -15cp 0cp
+  say     "{Side}'s queen ({where}) is out before the minor pieces."
+end
+
+principle CAPA-014
+  name    "The isolated pawn is a lasting endgame weakness"
+  concept EndgameTechnique
+  when    isolated_pawns(us) >= 1 and phase < 64
+  scale   isolated_pawns(us)
+  score   0cp -8cp
+  say     "{Side}'s isolated pawn(s) on {where} will be targets in the endgame."
+end
+
+principle CAPA-015
+  name    "Keep the pawns in front of the castled king"
+  concept KingSafety
+  when    castled(us) and king_shelter(us) < 2 and queens(them) >= 1
+  score   -20cp 0cp
+  say     "{Side}'s castled king has lost its pawn cover."
+end
+
+principle CAPA-016
+  name      "Opposite-coloured bishops do not convert"
+  concept   EndgameTechnique
+  when      opposite_bishops and material_diff(us) >= 1 and phase < 48
+  overrides CAPA-009                      # trading down does not help here
+  score     0cp -15cp
+  say       "{Side} is ahead, but with opposite-coloured bishops the extra material rarely wins."
+end
+
+principle CAPA-017
+  name     "Doubled rooks break into the seventh"
+  concept  Rooks
+  when     rooks_on_seventh(us) >= 1
+  requires CAPA-005                       # only as the outcome of the doubling on the open file
+  score    10cp 20cp
+  say      "{Side}'s doubled rooks have broken through to the seventh rank ({where})."
+end
+
+principle CAPA-018
+  name    "Attack with all the pieces"
+  concept Attack                          # inherits 'requires Development' from its concept
+  when    king_ring_attackers(us) >= 2
+  scale   king_ring_attackers(us) - 1
+  score   12cp 0cp
+  say     "{Side} attacks the king with {scale} extra piece(s), after a completed development."
+end

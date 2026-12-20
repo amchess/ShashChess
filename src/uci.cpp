@@ -41,6 +41,7 @@
 #include "score.h"
 #include "search.h"
 #include "types.h"
+#include "ontology/ontology.h"  // [SC:ontology]
 #include "ucioption.h"
 
 // [SC:shashchess] begin
@@ -218,6 +219,14 @@ void UCIEngine::loop() {
             sync_cout << engine.visualize() << sync_endl;
         else if (token == "eval")
             engine.trace_eval();
+        // [SC:ontology] "ontology": the active ontology in .ont syntax (with the base school:
+        // the base ontology, a template for new schools)
+        else if (token == "ontology")
+        {
+            std::stringstream os;
+            Ontology::dump(os);
+            sync_cout << os.str() << sync_endl;
+        }
         // [SC:learning-expbook] begin
         else if (token == "book")
             engine.show_moves_bookMan(pos);

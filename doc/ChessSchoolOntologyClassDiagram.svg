@@ -1,0 +1,209 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1700" height="1330" viewBox="0 -40 1700 1330"><defs>
+<marker id="open" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="11" markerHeight="11" orient="auto"><path d="M1,1 L11,6 L1,11" fill="none" stroke="#333" stroke-width="1.4"/></marker>
+<marker id="tri" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="13" markerHeight="13" orient="auto"><path d="M1,1 L13,7 L1,13 Z" fill="#fff" stroke="#333" stroke-width="1.3"/></marker>
+<marker id="dia" viewBox="0 0 18 12" refX="1" refY="6" markerWidth="16" markerHeight="11" orient="auto"><path d="M1,6 L9,1 L17,6 L9,11 Z" fill="#333"/></marker>
+</defs><style>
+.nm{font:bold 15px "DejaVu Sans",Arial,sans-serif;fill:#fff;text-anchor:middle}
+.st{font:italic 11px "DejaVu Sans",Arial,sans-serif;fill:#E8EEF8;text-anchor:middle}
+.at{font:12.5px "DejaVu Sans Mono",Consolas,monospace;fill:#1d2533}
+.lb{font:12px "DejaVu Sans",Arial,sans-serif;fill:#333}
+.rg{font:bold 13px "DejaVu Sans",Arial,sans-serif;fill:#8a6a2a}
+.tt{font:bold 20px "DejaVu Sans",Arial,sans-serif;fill:#1d2533}
+</style><rect x="0" y="-40" width="1700" height="1330" fill="#fff"/><text x="20" y="-12" class="tt">ShashChess – Chess School ontology: class diagram of the metamodel</text><rect x="935" y="735" width="750" height="545" rx="10" fill="#FFFDF6" stroke="#C9A55A" stroke-dasharray="8,5"/>
+<text x="1672" y="757" class="rg" text-anchor="end">DETAILED PART (NNUE + C++, fixed: it recognises the facts)</text>
+<text x="20" y="1282" class="rg">GENERIC PART (data: base ontology + .ont schools, loaded at run time)</text>
+<rect x="500" y="20" width="380" height="183" rx="4" fill="#EEF3FB" stroke="#3A5A8C" stroke-width="1.4"/>
+<rect x="500" y="20" width="380" height="44" rx="4" fill="#3A5A8C" />
+<text x="690.0" y="33" class="st">«ontology»</text>
+<text x="690.0" y="54" class="nm">School</text>
+<text x="508" y="83" class="at">name, author, description : string</text>
+<text x="508" y="100" class="at">chain : string[*]   {files: base first}</text>
+<text x="508" y="117" class="at">verbalThreshold : int</text>
+<text x="508" y="134" class="at">isBase, evaluated : bool</text>
+<text x="508" y="151" class="at">order : int[*]   {evaluation order}</text>
+<line x1="500" y1="159" x2="880" y2="159" stroke="#3A5A8C" stroke-width="1"/>
+<text x="508" y="176" class="at">find_concept(id), concept_index(id)</text>
+<text x="508" y="193" class="at">principle_index(id), descends(k, a)</text>
+<rect x="20" y="300" width="340" height="195" rx="4" fill="#EEF3FB" stroke="#3A5A8C" stroke-width="1.4"/>
+<rect x="20" y="300" width="340" height="30" rx="4" fill="#3A5A8C" />
+<text x="190.0" y="320" class="nm">Concept</text>
+<text x="28" y="349" class="at">id, name, doc : string</text>
+<text x="28" y="366" class="at">parent : Concept [0..1]   {is_a}</text>
+<text x="28" y="383" class="at">weight : int[2]   {% mg, eg}</text>
+<text x="28" y="400" class="at">say : string   {verbal form}</text>
+<text x="28" y="417" class="at">holds : Expr [0..1]   {realised for a side}</text>
+<text x="28" y="434" class="at">weightIndex : int  {-&gt; net output, School}</text>
+<text x="28" y="451" class="at">term : int   {-&gt; TraceValues}</text>
+<text x="28" y="468" class="at">params : string[*]</text>
+<text x="28" y="485" class="at">builtin : bool</text>
+<rect x="20" y="700" width="340" height="127" rx="4" fill="#EEF3FB" stroke="#3A5A8C" stroke-width="1.4"/>
+<rect x="20" y="700" width="340" height="30" rx="4" fill="#3A5A8C" />
+<text x="190.0" y="720" class="nm">Relation</text>
+<text x="28" y="749" class="at">kind : RelationKind</text>
+<text x="28" y="766" class="at">name : string   {keyword in the file}</text>
+<text x="28" y="783" class="at">from : Concept</text>
+<text x="28" y="800" class="at">to : Concept</text>
+<text x="28" y="817" class="at">say : string   {{Side} {Them} {A} {B}}</text>
+<rect x="20" y="940" width="340" height="158" rx="4" fill="#F4F1FA" stroke="#6A5A9C" stroke-width="1.4"/>
+<rect x="20" y="940" width="340" height="44" rx="4" fill="#6A5A9C" />
+<text x="190.0" y="953" class="st">«enumeration»</text>
+<text x="190.0" y="974" class="nm">RelationKind</text>
+<text x="28" y="1003" class="at">is_a       taxonomy, weights propagate</text>
+<text x="28" y="1020" class="at">part_of    composition</text>
+<text x="28" y="1037" class="at">requires   precondition of the principles</text>
+<text x="28" y="1054" class="at">favours    the source helps the target</text>
+<text x="28" y="1071" class="at">opposes    the source works against it</text>
+<text x="28" y="1088" class="at">other      any named relation</text>
+<rect x="500" y="300" width="380" height="285" rx="4" fill="#EEF3FB" stroke="#3A5A8C" stroke-width="1.4"/>
+<rect x="500" y="300" width="380" height="44" rx="4" fill="#3A5A8C" />
+<text x="690.0" y="313" class="st">«defeasible rule»</text>
+<text x="690.0" y="334" class="nm">Principle</text>
+<text x="508" y="363" class="at">id, name, source, file : string</text>
+<text x="508" y="380" class="at">when : Expr [0..1]</text>
+<text x="508" y="397" class="at">except : Expr [0..1]   {exception}</text>
+<text x="508" y="414" class="at">scale : Expr [0..1]</text>
+<text x="508" y="431" class="at">mg, eg : int   {score}</text>
+<text x="508" y="448" class="at">priority : int</text>
+<text x="508" y="465" class="at">group : string   {alternatives}</text>
+<text x="508" y="482" class="at">overrides : Principle[*]</text>
+<text x="508" y="499" class="at">requires : (Concept | Principle)[*]</text>
+<text x="508" y="516" class="at">where : Feature [0..1]</text>
+<text x="508" y="533" class="at">say : string</text>
+<line x1="500" y1="541" x2="880" y2="541" stroke="#3A5A8C" stroke-width="1"/>
+<text x="508" y="558" class="at">compiled: needConcepts, needPrinciples,</text>
+<text x="508" y="575" class="at">          overriddenBy, about, wmg/weg</text>
+<rect x="960" y="300" width="330" height="203" rx="4" fill="#EEF3FB" stroke="#3A5A8C" stroke-width="1.4"/>
+<rect x="960" y="300" width="330" height="30" rx="4" fill="#3A5A8C" />
+<text x="1125.0" y="320" class="nm">Parameter</text>
+<text x="968" y="349" class="at">name, doc : string</text>
+<text x="968" y="366" class="at">conceptId : Concept</text>
+<text x="968" y="383" class="at">kind : ParamKind   {Score | Int}</text>
+<text x="968" y="400" class="at">data : -&gt; constant of evaluate() (Blend)</text>
+<text x="968" y="417" class="at">lo, hi : int   {valid range}</text>
+<text x="968" y="434" class="at">labels : string[*]</text>
+<text x="968" y="451" class="at">base : int[*]   {original values}</text>
+<line x1="960" y1="459" x2="1290" y2="459" stroke="#3A5A8C" stroke-width="1"/>
+<text x="968" y="476" class="at">index_of(label), get(i), set(i, mg, eg)</text>
+<text x="968" y="493" class="at">reset(), changed()</text>
+<rect x="960" y="600" width="330" height="90" rx="4" fill="#EEF3FB" stroke="#3A5A8C" stroke-width="1.4"/>
+<rect x="960" y="600" width="330" height="44" rx="4" fill="#3A5A8C" />
+<text x="1125.0" y="613" class="st">«value set by a school»</text>
+<text x="1125.0" y="634" class="nm">School::ParamSet</text>
+<text x="968" y="663" class="at">name : Parameter</text>
+<text x="968" y="680" class="at">index, mg, eg : int</text>
+<rect x="500" y="800" width="380" height="158" rx="4" fill="#EEF3FB" stroke="#3A5A8C" stroke-width="1.4"/>
+<rect x="500" y="800" width="380" height="44" rx="4" fill="#3A5A8C" />
+<text x="690.0" y="813" class="st">«typed expression»</text>
+<text x="690.0" y="834" class="nm">Expr</text>
+<text x="508" y="863" class="at">op : Num | Feature | Neg | Not | + - * / %</text>
+<text x="508" y="880" class="at">     | &lt; &lt;= &gt; &gt;= == != | and or</text>
+<text x="508" y="897" class="at">     | min max abs clamp if</text>
+<text x="508" y="914" class="at">value : int   {constant or feature id}</text>
+<text x="508" y="931" class="at">side : us | them | white | black</text>
+<text x="508" y="948" class="at">kids : Expr[*]</text>
+<rect x="960" y="790" width="330" height="183" rx="4" fill="#EEF3FB" stroke="#3A5A8C" stroke-width="1.4"/>
+<rect x="960" y="790" width="330" height="44" rx="4" fill="#3A5A8C" />
+<text x="1125.0" y="803" class="st">«sensor»</text>
+<text x="1125.0" y="824" class="nm">FeatureInfo</text>
+<text x="968" y="853" class="at">name : string   {word of the language}</text>
+<text x="968" y="870" class="at">sided : bool</text>
+<text x="968" y="887" class="at">type : FeatureType</text>
+<text x="968" y="904" class="at">lo, hi : int   {range}</text>
+<text x="968" y="921" class="at">conceptId : Concept   {about}</text>
+<text x="968" y="938" class="at">doc : string</text>
+<line x1="960" y1="946" x2="1290" y2="946" stroke="#3A5A8C" stroke-width="1"/>
+<text x="968" y="963" class="at">fn(EvalContext, Color, squares*) : int</text>
+<rect x="960" y="1090" width="330" height="90" rx="4" fill="#F4F1FA" stroke="#6A5A9C" stroke-width="1.4"/>
+<rect x="960" y="1090" width="330" height="44" rx="4" fill="#6A5A9C" />
+<text x="1125.0" y="1103" class="st">«enumeration»</text>
+<text x="1125.0" y="1124" class="nm">FeatureType</text>
+<text x="968" y="1153" class="at">flag  count  distance  rank</text>
+<text x="968" y="1170" class="at">phase  ply  points</text>
+<rect x="1340" y="790" width="330" height="152" rx="4" fill="#FBF5EA" stroke="#9C7A3A" stroke-width="1.4"/>
+<rect x="1340" y="790" width="330" height="30" rx="4" fill="#9C7A3A" />
+<text x="1505.0" y="810" class="nm">EvalContext</text>
+<text x="1348" y="839" class="at">pos : Position</text>
+<text x="1348" y="856" class="at">attackedBy, attackedBy2</text>
+<text x="1348" y="873" class="at">kingRing, mobilityArea</text>
+<text x="1348" y="890" class="at">passed, attackSpan</text>
+<text x="1348" y="907" class="at">phase : int</text>
+<line x1="1340" y1="915" x2="1670" y2="915" stroke="#9C7A3A" stroke-width="1"/>
+<text x="1348" y="932" class="at">EvalContext(Position)  {ont_context.cpp}</text>
+<rect x="1340" y="640" width="330" height="90" rx="4" fill="#EEF3FB" stroke="#3A5A8C" stroke-width="1.4"/>
+<rect x="1340" y="640" width="330" height="44" rx="4" fill="#3A5A8C" />
+<text x="1505.0" y="653" class="st">«network concepts in the trace»</text>
+<text x="1505.0" y="674" class="nm">TraceValues</text>
+<text x="1348" y="703" class="at">cp[Term] : PSQT, positional, placement,</text>
+<text x="1348" y="720" class="at">           relations, pawn pairs, school</text>
+<rect x="1340" y="20" width="330" height="90" rx="4" fill="#EEF3FB" stroke="#3A5A8C" stroke-width="1.4"/>
+<rect x="1340" y="20" width="330" height="44" rx="4" fill="#3A5A8C" />
+<text x="1505.0" y="33" class="st">«traced evaluation»</text>
+<text x="1505.0" y="54" class="nm">TraceLog</text>
+<text x="1348" y="83" class="at">firings : Firing[*]</text>
+<text x="1348" y="100" class="at">holds[color][concept] : 1 | 0 | -1</text>
+<rect x="1340" y="300" width="330" height="158" rx="4" fill="#EEF3FB" stroke="#3A5A8C" stroke-width="1.4"/>
+<rect x="1340" y="300" width="330" height="44" rx="4" fill="#3A5A8C" />
+<text x="1505.0" y="313" class="st">«outcome in a position»</text>
+<text x="1505.0" y="334" class="nm">Firing</text>
+<text x="1348" y="363" class="at">p : Principle</text>
+<text x="1348" y="380" class="at">c : Color</text>
+<text x="1348" y="397" class="at">status : Status</text>
+<text x="1348" y="414" class="at">mg, eg, scale : int</text>
+<text x="1348" y="431" class="at">where : squares</text>
+<text x="1348" y="448" class="at">by : string   {concept / principle}</text>
+<rect x="1340" y="540" width="330" height="73" rx="4" fill="#F4F1FA" stroke="#6A5A9C" stroke-width="1.4"/>
+<rect x="1340" y="540" width="330" height="44" rx="4" fill="#6A5A9C" />
+<text x="1505.0" y="553" class="st">«enumeration»</text>
+<text x="1505.0" y="574" class="nm">Firing::Status</text>
+<text x="1348" y="603" class="at">Applied  Excepted  Overridden  Blocked</text>
+<path d="M500.0,70.0 L190.0,70.0 L190.0,300.0" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#open)" marker-start="url(#dia)"/>
+<text x="198" y="254" class="lb" text-anchor="start">concepts  1..*</text>
+<path d="M690.0,203.0 L690.0,300.0" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#open)" marker-start="url(#dia)"/>
+<text x="698" y="256" class="lb" text-anchor="start">principles  0..*</text>
+<path d="M500.0,170.0 L470.0,170.0 L470.0,680.0 L300.0,680.0 L300.0,700.0" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#open)" marker-start="url(#dia)"/>
+<text x="420" y="674" class="lb" text-anchor="middle">relations  0..*</text>
+<path d="M880.0,110.0 L1315.0,110.0 L1315.0,630.0 L1290.0,630.0" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#open)" marker-start="url(#dia)"/>
+<text x="1100" y="104" class="lb" text-anchor="middle">paramSets  0..*</text>
+<path d="M1125.0,600.0 L1125.0,503.0" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#open)"/>
+<text x="1133" y="592" class="lb" text-anchor="start">sets  1</text>
+<path d="M270.0,300.0 L270.0,282.0 L330.0,282.0 L330.0,300.0" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#tri)"/>
+<text x="320" y="276" class="lb" text-anchor="middle">is_a (parent)  0..1</text>
+<path d="M360.0,475.0 L440.0,475.0 L440.0,640.0 L930.0,640.0 L930.0,473.0 L960.0,473.0" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#open)"/>
+<text x="700" y="634" class="lb" text-anchor="middle">owns  1 / 0..*</text>
+<path d="M330.0,495.0 L330.0,620.0 L485.0,620.0 L485.0,840.0 L500.0,840.0" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#open)" marker-start="url(#dia)"/>
+<text x="420" y="834" class="lb" text-anchor="middle">holds  0..1</text>
+<path d="M500.0,340.0 L360.0,340.0" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#open)"/>
+<text x="430" y="334" class="lb" text-anchor="middle">concept  1</text>
+<path d="M500.0,500.0 L390.0,500.0 L390.0,420.0 L360.0,420.0" fill="none" stroke="#333" stroke-width="1.3" stroke-dasharray="6,4" marker-end="url(#open)"/>
+<text x="396" y="460" class="lb" text-anchor="start">requires</text>
+<text x="396" y="474" class="lb" text-anchor="start">0..*</text>
+<path d="M800.0,585.0 L800.0,601.0 L850.0,601.0 L850.0,585.0" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#open)"/>
+<text x="700" y="616" class="lb">overrides, requires, group  0..*  (self)</text>
+<path d="M690.0,585.0 L690.0,800.0" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#open)" marker-start="url(#dia)"/>
+<text x="698" y="786" class="lb" text-anchor="start">when, except, scale  0..3</text>
+<path d="M880.0,545.0 L915.0,545.0 L915.0,820.0 L960.0,820.0" fill="none" stroke="#333" stroke-width="1.3" stroke-dasharray="6,4" marker-end="url(#open)"/>
+<text x="908" y="730" class="lb" text-anchor="end">where  0..1</text>
+<path d="M140.0,700.0 L140.0,495.0" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#open)"/>
+<text x="148" y="660" class="lb" text-anchor="start">from  1</text>
+<path d="M220.0,700.0 L220.0,495.0" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#open)"/>
+<text x="228" y="660" class="lb" text-anchor="start">to  1</text>
+<path d="M190.0,827.0 L190.0,940.0" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#open)"/>
+<text x="198" y="845" class="lb" text-anchor="start">kind</text>
+<path d="M880.0,908.0 L908.0,908.0 L908.0,938.0 L880.0,938.0" fill="none" stroke="#333" stroke-width="1.3" marker-start="url(#dia)"/>
+<text x="914" y="928" class="lb" text-anchor="start">kids</text>
+<path d="M880.0,870.0 L960.0,870.0" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#open)"/>
+<text x="920" y="864" class="lb" text-anchor="middle">refers to</text>
+<path d="M1125.0,973.0 L1125.0,1090.0" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#open)"/>
+<text x="1133" y="991" class="lb" text-anchor="start">type</text>
+<path d="M1290.0,860.0 L1340.0,860.0" fill="none" stroke="#333" stroke-width="1.3" stroke-dasharray="6,4" marker-end="url(#open)"/>
+<text x="1315" y="854" class="lb" text-anchor="middle">reads</text>
+<path d="M1020.0,973.0 L1020.0,1250.0 L8.0,1250.0 L8.0,397.5 L20.0,397.5" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#open)"/>
+<text x="520" y="1244" class="lb">about: the concept the fact belongs to  1</text>
+<path d="M1505.0,110.0 L1505.0,300.0" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#open)" marker-start="url(#dia)"/>
+<text x="1513" y="240" class="lb" text-anchor="start">firings  0..*</text>
+<path d="M1340.0,330.0 L1320.0,330.0 L1320.0,262.0 L820.0,262.0 L820.0,300.0" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#open)"/>
+<text x="1080" y="256" class="lb" text-anchor="middle">p  1</text>
+<path d="M1340.0,80.0 L1300.0,80.0 L1300.0,240.0 L40.0,240.0 L40.0,300.0" fill="none" stroke="#333" stroke-width="1.3" stroke-dasharray="6,4" marker-end="url(#open)"/>
+<text x="700" y="234" class="lb" text-anchor="middle">holds: state of each concept for each side</text>
+<path d="M1505.0,458.0 L1505.0,540.0" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#open)"/>
+<text x="1513" y="476" class="lb" text-anchor="start">status</text></svg>

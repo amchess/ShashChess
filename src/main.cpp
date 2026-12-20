@@ -29,6 +29,7 @@
 #include "uci.h"
 #include "wdl/win_probability.h"
 #include "learn/learn.h"  // learning
+#include "ontology/ontology.h"  // [SC:ontology]
 
 using namespace ShashChess;
 
@@ -48,10 +49,13 @@ int main(int argc, char* argv[]) {
 
     Attacks::init();
     Position::init();
+    ShashChess::Ontology::init();  // [SC:ontology] base ontology
 
     auto cli = CommandLine(argc, argv);
     auto uci = std::make_unique<UCIEngine>(std::move(cli));
     LD.init(uci->engine_options());  // learning
+    if (std::string(uci->engine_options()["Chess School"]) != "base")
+        ShashChess::Ontology::load_school(uci->engine_options()["Chess School"]);
 
     Tune::init(uci->engine_options());
 

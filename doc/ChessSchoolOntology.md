@@ -1,0 +1,302 @@
+# ShashChess – Ontologia della valutazione e Scuole scacchistiche (`.ont`)
+
+## 1. Idea
+
+ShashChess valuta con una rete NNUE, non con una somma di termini classici. La valutazione è
+comunque divisa in due parti.
+
+| Parte | Dove | Cambia? |
+|---|---|---|
+| **Dettagliata**: la rete NNUE, il codice di `evaluate()`, il codice che *riconosce* i fatti della posizione (avamposto, pedone passato, re arroccato…) | `nnue/`, `evaluate.cpp`, `ontology/ont_features.cpp`, `ontology/ont_context.cpp` | No (si estende solo nel codice) |
+| **Generica**: la *conoscenza* applicata sopra la rete (quanto pesano le due uscite della rete, le costanti della formula di `evaluate()`, i concetti scacchistici, i principi delle scuole) | ontologia (`ontology/`) + file `.ont` | Sì, per scuola |
+
+La parte generica è un'**ontologia** (modello a oggetti):
+
+```
+Evaluation
+ +- Network                       la rete NNUE
+ |   +- NetMaterial     (peso)    uscita PSQT ("materiale e posizionamento"), scalata dal peso
+ |   +- NetPositional   (peso)    uscita dei layer stack ("giudizio posizionale"), scalata dal peso
+ |   +- PlacementFeatures         famiglia di input HalfKAv2_hm   -- measures -> Pieces
+ |   +- RelationFeatures          famiglia di input FullThreats   -- measures -> Threats
+ |   +- PawnPairFeatures          famiglia di input PP_3Wide      -- measures -> PawnStructure
+ +- Blend                         param ComplexityOptimism, ComplexityDamping, MaterialPawnWeight,
+ |                                      MaterialDivisor, OptimismWeight, Rule50Divisor
+ +- Material, Imbalance, PawnStructure > PassedPawns, Pieces > MinorPieces > Knights, Bishops,
+ |  MajorPieces > Rooks, Queens, Mobility, KingSafety, Threats, Space, Winnable
+ |                                i concetti scacchistici: gli stessi di Alexander
+ +- School              (peso)    <- concetti e principi aggiunti dalle scuole
+```
+
+**Differenze rispetto ad Alexander.**
+* I **concetti scacchistici** sono gli stessi di Alexander, con gli stessi identificatori, così come
+  il vocabolario delle feature e il linguaggio dei principi: **un file `.ont` è portabile** tra i due
+  motori. In ShashChess questi concetti non hanno un termine della valutazione da pesare: il loro
+  peso agisce sui principi del loro ramo.
+* I **concetti della rete** sono propri di ShashChess. Il peso di `NetMaterial` e `NetPositional`
+  scala le due uscite della rete in `evaluate()`; le tre famiglie di input hanno il valore che
+  l'Explainer NNUE misura nella trace (attribuzione di Shapley) e servono alla forma verbale.
+* I **parametri** sono le costanti della formula di `evaluate()` (concetto `Blend`), con un
+  intervallo di validità (per esempio nessun divisore nullo).
+* Un parametro dell'altro motore (per esempio `RookOnOpenFile` di Alexander) viene segnalato e
+  ignorato; tutto il resto della scuola si carica.
+* I punteggi dei principi conviene scriverli in `cp` (suffisso `cp`): le unità interne dei due
+  motori differiscono (pedone = 208 in ShashChess).
+* I fatti usati dalle feature (mappe d'attacco, anello del re, area di mobilità, pedoni passati)
+  sono calcolati dalla posizione con le definizioni classiche (`ont_context.cpp`): in Alexander
+  vengono dalla valutazione classica.
+
+### Il modello a oggetti (metamodello)
+
+![Class diagram](ChessSchoolOntologyClassDiagram.svg)
+
+Le classi (in `src/ontology/ontology.h`) descrivono *che cosa può esistere* in un'ontologia; le
+istanze (l'ontologia base e le scuole) sono dati, caricati a runtime: per questo un concetto nuovo
+non è una sottoclasse C++ ma un oggetto, e una scuola si aggiunge senza ricompilare.
+
+| Classe | Ruolo |
+|---|---|
+| **School** | Un'ontologia completa: concetti, relazioni, principi, valori dei parametri. Le scuole si stratificano con `extends`. Contiene l'ordine di valutazione dei principi. |
+| **Concept** | Un concetto scacchistico. Attributi: peso (% mg/eg, propagato lungo `is_a`), forma verbale, `holds` (la condizione per cui il concetto è *realizzato* per un lato), i suoi Parametri. |
+| **Relation** | Legame orientato e tipizzato tra due concetti (`RelationKind`): `is_a` (tassonomia, è il `parent`), `part_of` (composizione), `requires` (precondizione), `favours`, `opposes`, oppure una relazione con nome libero. |
+| **Parameter** | Una costante della parte dettagliata posseduta da un concetto, legata direttamente alla variabile C++. `School::ParamSet` registra i valori impostati da una scuola. |
+| **Principle** | Regola di produzione *defeasible* (rivedibile): `when` → punteggio × `scale` e frase, con eccezione (`except`), precondizioni (`requires`), relazioni tra principi (`overrides`, `group` + `priority`). |
+| **Expr** | Le espressioni (condizioni, scale): un piccolo linguaggio tipizzato. |
+| **FeatureInfo** | Un fatto della posizione (sensore): nome, tipo (`FeatureType`), intervallo di valori, concetto di cui parla, funzione C++ che lo calcola da `EvalContext`. È l'unico ponte tra parte generica e parte dettagliata. |
+| **Firing** / **TraceLog** | L'esito di ogni principio in una posizione (applicato, eccezione, scavalcato, bloccato) e lo stato dei concetti per lato: la materia della verbalizzazione. |
+
+### Una scuola estende, non sovrascrive
+
+Ogni scuola parte da una **copia nuova** dell'ontologia base (anche senza `extends`, che è
+implicito) e vi applica, nell'ordine, gli strati della sua catena. L'oggetto della base non viene mai
+modificato: tornando a `base` i parametri riprendono i valori originali.
+
+| Una scuola può | Una scuola non può |
+|---|---|
+| aggiungere concetti, relazioni, principi | togliere concetti della base |
+| specializzare pesi, valori dei parametri, forme verbali dei concetti base | togliere relazioni della base (`unrelate` è rifiutato) |
+| togliere o ridefinire ciò che ha aggiunto lei o una scuola da cui deriva (`disable`, `unrelate`, stesso id) | cambiare la tassonomia (`parent`) dei concetti base |
+
+Al caricamento un `info string` riassume: concetti, relazioni e parametri della base conservati;
+concetti, relazioni e principi aggiunti; pesi, parametri e forme verbali specializzati.
+
+L'ontologia base contiene già alcune relazioni: `Space favours Mobility`, `Mobility favours Threats`,
+`Threats opposes KingSafety`, `PassedPawns part_of PawnStructure` e le tre relazioni `measures` che
+legano le famiglie di input della rete ai concetti scacchistici.
+
+L'**ontologia base** è il motore originale: nessun principio, tutti i pesi al 100%, tutti i
+parametri ai valori originali: `evaluate()` esegue esattamente le operazioni del motore senza
+patch (stesse costanti, pesi e principi spenti), quindi la ricerca e la bench non cambiano.
+
+## 2. Uso
+
+* Opzione UCI **`Chess School`** (stringa, default `base`): `base` oppure il percorso di un file
+  `.ont`.
+  ```
+  setoption name Chess School value examples/Capablanca.ont
+  ```
+* Comando **`ontology`**: stampa l'ontologia attiva in sintassi `.ont` (con `base` attiva:
+  l'ontologia base completa, con tutti i parametri e il vocabolario delle feature; è
+  `examples/base.ont`). L'output si può ricaricare così com'è.
+* Comando **`eval`** (trace "master", con `UCI_ShowWDL`): con una scuola attiva la trace contiene, subito dopo il *Master's Verdict*,
+  la sezione **THE SCHOOL'S VIEW**: l'analisi statica (profondità zero) nelle parole della scuola,
+  compresi i concetti realizzati, i principi che si applicano, quelli che non si applicano e perché
+  (eccezione, priorità, requisito mancante) e i legami tra i concetti. Poiché l'analisi statica ha
+  senso solo in una posizione quiescente, la sezione (come tutta l'analisi statica) viene prodotta
+  solo se la posizione lo è (vedi il README, "Quiescence"); nei dettagli tecnici compare il
+  blocco `=== CHESS SCHOOL ===` con la tabella dei principi e il loro esito. La forma verbale dei
+  concetti della rete usa le due uscite della rete e l'attribuzione alle tre famiglie di input.
+
+La correzione della scuola si somma all'uscita della rete prima della formula di `evaluate()`
+(materiale, ottimismo, regola delle 50 mosse), quindi la scuola cambia anche il gioco del motore.
+
+## 3. Formato del file `.ont`
+
+Testo UTF-8, una direttiva per riga, `#` commento, stringhe tra `"..."`, `\` a fine riga continua
+sulla riga successiva. I blocchi `concept` e `principle` terminano con `end`.
+
+### Intestazione
+```
+school      "Capablanca"
+extends     base                 # oppure extends "Scuola-cubana.ont" (relativo al file)
+author      "GM ..."
+description "..."
+verbal_threshold 15              # cp minimi perché un concetto base venga verbalizzato
+```
+`extends` crea la catena di ereditarietà (`base < scuola cubana < Capablanca < Capablanca 1921`):
+il genitore viene applicato per primo, il figlio dichiara solo le differenze. Cicli e catene oltre
+16 livelli sono rifiutati.
+
+### Pesi dei concetti
+```
+weight NetPositional = 105 100   # percento mg eg (un solo numero: mg = eg); 0..400
+weight Pieces        = 105       # vale per Pieces e tutti i suoi figli (prodotto lungo il ramo)
+```
+Il peso di `NetMaterial` / `NetPositional` (e dei loro antenati `Network`, `Evaluation`) scala
+l'uscita corrispondente della rete, interpolato tra mediogioco e finale; il peso degli altri
+concetti agisce sui principi del loro ramo; `School` pesa l'intero contributo dei principi.
+
+### Parametri della formula di `evaluate()`
+```
+param OptimismWeight = 7000      # base 7675
+param Rule50Divisor  = 250       # base 199; intervallo [100, 100000]
+```
+I sei parametri, con significato, valori base e intervalli, sono in `examples/base.ont`. Un valore
+fuori intervallo viene rifiutato con un messaggio.
+
+### Concetti
+```
+concept Mobility                         # concetto esistente: se ne cambiano gli attributi
+  say "{Leader}'s pieces cooperate better ({value} cp)."
+end
+
+concept EndgameTechnique parent School   # concetto nuovo (parent di default: School)
+  name "Endgame technique"
+  doc  "..."
+  say  "In the technical phase {Leader} has the clearer path ({value} cp)."
+  weight 100 120
+end
+```
+Segnaposto di `say` per i concetti base: `{Leader}`, `{Trailer}`, `{value}` (cp), `{name}`.
+
+Attributi del blocco `concept` per il modello:
+
+```
+concept Attack parent School
+  holds    king_ring_attackers(us) >= 2   # quando il concetto è realizzato per 'us' (più righe: and)
+  requires Development                    # precondizione dei suoi principi (e dei sotto-concetti)
+  favours  KingSafety "{Side}'s attack is backed by a safer king."
+  opposes  Space                          # (esempio) lavora contro lo spazio dell'avversario
+  part_of  Strategy                       # composizione
+  relation prepares Initiative "..."      # relazione con nome libero
+end
+```
+
+`holds none` toglie la condizione ereditata. Senza `holds`, lo stato di un concetto per un lato
+viene dal suo termine della valutazione (realizzato se il termine favorisce quel lato di almeno
+`verbal_threshold` cp); per `requires` serve un `holds`.
+
+### Relazioni tra concetti (anche fuori dai blocchi)
+```
+relation PassedPawns favours EndgameTechnique "{Side}'s passed pawns are the trump of the technical phase."
+unrelate PassedPawns favours EndgameTechnique      # in una scuola figlia: toglie la relazione
+```
+Segnaposto: `{Side}`, `{Them}`, `{A}` (sorgente), `{B}` (destinazione). Significato nella trace
+(sezione CONNECTIONS BETWEEN THE CONCEPTS), per ogni lato:
+
+| Relazione | Quando viene detta |
+|---|---|
+| `A favours B` | A e B sono realizzati per lo stesso lato |
+| `A opposes B` | A è realizzato per un lato e B per l'altro |
+| `A requires B` | A è realizzato ma B no (e nella valutazione i principi di A sono bloccati) |
+| `part_of`, altre | se hanno una frase, quando A e B sono realizzati per lo stesso lato |
+
+### Principi
+```
+principle CAPA-004
+  name    "Rook on the seventh rank"
+  concept Rooks                          # concetto (base o nuovo) a cui appartiene
+  when    rooks_on_seventh(us) >= 1      # condizione; più righe 'when' = AND
+  scale   rooks_on_seventh(us)           # moltiplicatore intero (facoltativo, default 1)
+  score   20cp 35cp                      # mg eg in cp (portabile), o in unità interne senza 'cp'
+  where   rooks_on_seventh(us)           # case per {where} (default: prima feature usata)
+  say     "{Side} controls the seventh rank ({where})."
+  source  "Capablanca - Tartakower, New York 1924"
+end
+disable CAPA-013                         # in una scuola figlia: rimuove un principio ereditato
+```
+
+Relazioni tra principi (la conoscenza è *rivedibile*: un principio vale salvo eccezioni o principi
+più forti):
+
+```
+principle CAPA-002
+  ...
+  except    knight_outposts(them) >= 1   # eccezione (più righe: or)
+end
+principle CAPA-007
+  group     KingInEndgame                # alternative: vale solo la più forte che si applica
+  priority  2                            # (a parità di priorità, la prima definita)
+end
+principle CAPA-016
+  overrides CAPA-009                     # quando si applica, sospende CAPA-009
+end
+principle CAPA-017
+  requires  CAPA-005                     # si applica solo se si applica CAPA-005 (stesso lato)
+end                                      # 'requires' accetta anche un concetto con 'holds'
+```
+
+Per ogni lato, un principio è valutato così:
+1. se `when` è falsa il principio non è pertinente (non compare nella trace);
+2. **bloccato** se manca un requisito: un concetto richiesto (dal principio, dal suo concetto o
+   dagli antenati del suo concetto, transitivamente) che non è realizzato, o un principio richiesto
+   che non si è applicato;
+3. **eccezione** se `except` è vera;
+4. **scavalcato** se si è applicato un principio che lo sovrascrive (`overrides` o gruppo);
+5. altrimenti **applicato**: aggiunge `score × scale` (se la scala è 0 non conta).
+
+L'ordine di valutazione è calcolato al caricamento (prima ciò da cui un principio dipende); i
+principi coinvolti in un ciclo di `requires`/`overrides`/gruppi vengono esclusi con un messaggio.
+Una ridefinizione (stesso id) sostituisce *tutto* il principio, gruppo e priorità compresi.
+Il principio viene valutato **per entrambi i colori** (`us` = lato valutato, `them` = avversario):
+il contributo netto è Bianco − Nero, come per ogni termine della valutazione. Un principio con lo
+stesso id di uno ereditato lo sostituisce. Il punteggio è moltiplicato per i pesi dei concetti del
+suo ramo (escluso `School`, che pesa l'intero termine).
+
+Segnaposto di `say` per i principi: `{Side}`, `{Them}`, `{value}` (cp del principio per quel
+lato), `{where}`, `{scale}`, `{name}`.
+
+`score` con suffisso `cp`: conversione nella scala della trace per un materiale tipico (58 punti);
+è approssimata perché la normalizzazione dei cp dipende dal materiale sulla scacchiera.
+
+### Espressioni
+* Numeri interi, `true`, `false`.
+* Feature: `nome(lato)` con lato `us` (default), `them`, `white`, `black`; le feature globali non
+  hanno argomento (`phase`, `open_files`, …).
+* Operatori: `+ - * / %`, `< <= > >= == !=` (anche `=`), `and or not` (anche `&& || !`),
+  parentesi.
+* Funzioni: `min(a,b)`, `max(a,b)`, `abs(a)`, `clamp(x,lo,hi)`, `if(c,a,b)`.
+* `phase` va da 128 (mediogioco pieno) a 0 (finale puro).
+
+Il vocabolario completo (68 feature: materiale, struttura pedonale, pezzi, re, attività,
+minacce) è in fondo a `examples/base.ont` e nel codice `ontology/ont_features.cpp`. Ogni feature ha
+un **tipo** (flag, count, distance, rank, phase, ply, points), un **intervallo** e il **concetto** di
+cui parla (nell'export: `# indicators:` per ogni concetto, `# about:` per ogni principio). Il
+confronto di una feature con una costante viene controllato sul suo intervallo: per esempio
+`bishop_pair(us) >= 2` (un flag) produce l'avviso *never true*.
+
+### Errori
+Ogni errore viene segnalato come `info string Chess School: file:riga: messaggio` e la direttiva
+o il principio difettoso viene saltato; se un file della catena non si apre (o c'è un ciclo) si
+torna all'ontologia base.
+
+## 4. Dal GM al file: flusso di lavoro
+
+1. **Il GM enuncia il principio** a parole, con le partite da cui lo ricava.
+   *«Con pedoni su entrambe le ali, nel finale l'alfiere vale più del cavallo.»*
+2. **Si individuano i fatti** nel vocabolario: `bishops`, `knights`, `pawns_both_flanks`, `phase`.
+   Se manca un fatto, lo si aggiunge come feature in `ont_features.cpp` (parte dettagliata, una
+   funzione di poche righe) e diventa disponibile a tutte le scuole.
+3. **Si scrive il blocco** `principle` con condizione, punteggio iniziale prudente e la frase nel
+   linguaggio del GM; `source` registra le partite di riferimento.
+4. **Si verifica** con `eval` sulle posizioni delle partite: la sezione THE SCHOOL'S VIEW deve dire
+   quello che direbbe il GM; la tabella tecnica mostra valore e case.
+5. **Si tara** il punteggio (match contro la base, o tuning) senza toccare il codice.
+
+Per un centinaio di principi conviene un file per scuola con un concetto per capitolo
+(`Development`, `EndgameTechnique`, …) e id stabili (`CAPA-001` … `CAPA-100`).
+
+## 5. Note tecniche
+
+* Con l'ontologia base il costo è nullo (due test booleani); le costanti della formula sono ora
+  variabili globali.
+* Con una scuola che ha principi, ogni valutazione calcola dalla posizione i fatti delle feature
+  (mappe d'attacco, pedoni passati…: è la parte costosa, assente in Alexander dove vengono dalla
+  valutazione classica) e poi le sole feature usate. Una scuola con soli `holds` non costa nulla
+  in ricerca: gli stati dei concetti si calcolano solo nella trace. Per 100 principi conviene
+  profilare e, se serve, compilare le espressioni in bytecode.
+* Cambiare scuola durante una ricerca non è previsto; le scuole caricate restano in memoria, quindi
+  un thread non legge mai memoria liberata. Dopo un cambio di scuola conviene `ucinewgame` (la TT
+  contiene valori dell'altra scuola).
+* La trace semplice (senza `UCI_ShowWDL`) mantiene il formato di Stockfish: niente quiescenza né
+  vista della scuola, ma i valori comprendono pesi e principi della scuola attiva.

@@ -1,0 +1,296 @@
+# ShashChess chess school ontology (.ont)
+# BASE ontology: the generic part of the evaluation (network weights, blend, concepts).
+# Format: doc/ChessSchoolOntology.md
+
+school "Base"
+verbal_threshold 15
+
+# Evaluation
+# indicators: phase, ply, to_move
+concept Evaluation
+  name "Static evaluation"
+  doc "Root of the ontology: everything the engine knows about a position"
+  weight 100 100
+end
+
+#   +- Network
+concept Network parent Evaluation
+  name "NNUE network"
+  doc "The NNUE network: HalfKAv2_hm + FullThreats + PP_3Wide, 8 layer stacks"
+  weight 100 100
+end
+
+#     +- NetMaterial
+concept NetMaterial parent Network
+  name "Material and placement (network PSQT)"
+  doc "The linear PSQT output of the network; its weight scales it"
+  say "In material and placement the network prefers {Leader} ({value} cp)."
+  weight 100 100
+end
+
+#     +- NetPositional
+concept NetPositional parent Network
+  name "Positional judgement (layer stacks)"
+  doc "The non-linear output of the layer stacks; its weight scales it"
+  say "The positional judgement of the network favours {Leader} ({value} cp)."
+  weight 100 100
+end
+
+#     +- PlacementFeatures
+concept PlacementFeatures parent Network
+  name "Piece placement (input family)"
+  doc "HalfKAv2_hm: every piece on its square, relative to the own king"
+  say "The placement of the pieces speaks for {Leader} ({value} cp)."
+  weight 100 100
+  relation measures Pieces
+end
+
+#     +- RelationFeatures
+concept RelationFeatures parent Network
+  name "Piece relations (input family)"
+  doc "FullThreats: every piece attacking or defending another"
+  say "The relations between the pieces (attacks, defences) favour {Leader} ({value} cp)."
+  weight 100 100
+  relation measures Threats
+end
+
+#     +- PawnPairFeatures
+concept PawnPairFeatures parent Network
+  name "Pawn pairs (input family)"
+  doc "PP_3Wide: every pair of pawns on the same or adjacent files"
+  say "The network reads the pawn structure in favour of {Leader} ({value} cp)."
+  weight 100 100
+  relation measures PawnStructure
+end
+
+#   +- Blend
+concept Blend parent Evaluation
+  name "Blend of the evaluation"
+  doc "How evaluate() combines the network output with complexity, optimism, material and the 50-move rule"
+  weight 100 100
+end
+# ComplexityOptimism: optimism grows by optimism * complexity / this (complexity = |psqt - positional|)
+param ComplexityOptimism = 476
+# ComplexityDamping: the network output shrinks by output * complexity / this
+param ComplexityDamping = 18236
+# MaterialPawnWeight: weight of a pawn in the material that scales the evaluation
+param MaterialPawnWeight = 534
+# MaterialDivisor: v = nnue + (nnue * material + optimism * OptimismWeight) / this
+param MaterialDivisor = 91000
+# OptimismWeight: weight of the optimism in the blend
+param OptimismWeight = 7675
+# Rule50Divisor: damping for shuffling: v -= v * rule50 / this (>= 100: the sign never flips)
+param Rule50Divisor = 199
+
+#   +- Material
+# indicators: total_pieces, pawns, pieces, material, material_diff
+concept Material parent Evaluation
+  name "Material and piece placement"
+  doc "Material balance"
+  weight 100 100
+end
+
+#   +- Imbalance
+concept Imbalance parent Evaluation
+  name "Material imbalance"
+  doc "Second-order interaction of the material"
+  weight 100 100
+end
+
+#   +- PawnStructure
+# indicators: pawns_both_flanks, total_pawns, closed_center, isolated_pawns, doubled_pawns, pawn_islands, blocked_pawns, central_pawns, pawn_center, pawns_queenside, pawns_kingside, queenside_majority, kingside_majority, holes
+concept PawnStructure parent Evaluation
+  name "Pawn structure"
+  doc "Isolated, backward, doubled, connected pawns"
+  weight 100 100
+end
+
+#     +- PassedPawns
+# indicators: passed_pawns, advanced_passers, protected_passers, passer_rank, king_passer_distance, king_enemy_passer_distance
+concept PassedPawns parent PawnStructure
+  name "Passed pawns"
+  doc "Passed and candidate pawns, with the help of the kings"
+  weight 100 100
+  part_of PawnStructure
+end
+
+#   +- Pieces
+concept Pieces parent Evaluation
+  name "Pieces"
+  doc "Placement of knights, bishops, rooks and queens"
+  weight 100 100
+end
+
+#     +- MinorPieces
+# indicators: minors, outpost_squares, undeveloped_minors
+concept MinorPieces parent Pieces
+  name "Minor pieces"
+  doc "Knights and bishops"
+  weight 100 100
+end
+
+#       +- Knights
+# indicators: knights, knight_outposts, central_knights, knights_on_rim
+concept Knights parent MinorPieces
+  name "Knights"
+  doc "Outposts and their reachability"
+  weight 100 100
+end
+
+#       +- Bishops
+# indicators: opposite_bishops, bishops, bishop_pair, pawns_on_bishop_color, blocked_pawns_on_bishop_color, bishop_outposts, long_diagonal_bishops
+concept Bishops parent MinorPieces
+  name "Bishops"
+  doc "Bad bishops, long diagonals"
+  weight 100 100
+end
+
+#     +- MajorPieces
+# indicators: majors
+concept MajorPieces parent Pieces
+  name "Major pieces"
+  doc "Rooks and queens"
+  weight 100 100
+end
+
+#       +- Rooks
+# indicators: open_files, rooks, semiopen_files, rooks_open_file, rooks_semiopen_file, doubled_rooks, connected_rooks, rooks_on_seventh
+concept Rooks parent MajorPieces
+  name "Rooks"
+  doc "Open files, seventh rank"
+  weight 100 100
+end
+
+#       +- Queens
+# indicators: queens_on, queens, queen_out_early
+concept Queens parent MajorPieces
+  name "Queens"
+  doc "Queen activity and safety"
+  weight 100 100
+end
+
+#   +- Mobility
+# indicators: mobility
+concept Mobility parent Evaluation
+  name "Mobility"
+  doc "Safe squares of the pieces"
+  weight 100 100
+  favours Threats "{Side}'s active pieces turn into threats."
+end
+
+#   +- KingSafety
+# indicators: king_center_distance, king_rank, king_shelter, castled, can_castle, king_ring_attacks, king_ring_attackers
+concept KingSafety parent Evaluation
+  name "King safety"
+  doc "Shelter, storm, attackers, safe checks"
+  weight 100 100
+end
+
+#   +- Threats
+# indicators: attacked_pieces, hanging, pinned
+concept Threats parent Evaluation
+  name "Threats"
+  doc "Attacks on enemy units, hanging pieces"
+  weight 100 100
+  opposes KingSafety "{Side}'s threats run into {Them}'s solid king position."
+end
+
+#   +- Space
+# indicators: center_control, enemy_camp_control, space
+concept Space parent Evaluation
+  name "Space"
+  doc "Safe squares behind the pawn chain"
+  weight 100 100
+  favours Mobility "With more space, {Side}'s pieces find more squares."
+end
+
+#   +- Winnable
+concept Winnable parent Evaluation
+  name "Winning chances"
+  doc "Initiative and endgame chances"
+  weight 100 100
+end
+
+#   +- School
+concept School parent Evaluation
+  name "Principles of the chess school"
+  doc "Root of the concepts and principles added by chess schools"
+  say "By the principles of this school, {Leader} stands better ({value} cp)."
+  weight 100 100
+end
+
+# ---- Principles (in evaluation order) ----
+# (the base ontology has no principles: they are added by the schools)
+# ---- Feature vocabulary (words usable in 'holds', 'when', 'except', 'scale', 'where') ----
+# side argument: us (default), them, white, black. Operators: + - * / % < <= > >= ==
+# != and or not, min(a,b) max(a,b) abs(a) clamp(x,lo,hi) if(c,a,b)
+#   name                           type [range]          concept        meaning
+#   phase                          phase [0..128]        Evaluation     game phase of the material: 128 full middlegame .. 0 pure endgame
+#   ply                            ply [0..1000]         Evaluation     plies played since the start of the game
+#   open_files                     count [0..8]          Rooks          files without pawns
+#   pawns_both_flanks              flag [0..1]           PawnStructure  1 if there are pawns on both flanks
+#   opposite_bishops               flag [0..1]           Bishops        1 with one bishop each, on opposite colours
+#   queens_on                      count [0..18]         Queens         queens on the board
+#   total_pieces                   count [0..30]         Material       knights, bishops, rooks and queens on the board
+#   total_pawns                    count [0..16]         PawnStructure  pawns on the board
+#   closed_center                  count [0..2]          PawnStructure  blocked pawn pairs on the d and e files
+#   pawns(side)                    count [0..8]          Material       pawns
+#   knights(side)                  count [0..10]         Knights        knights
+#   bishops(side)                  count [0..10]         Bishops        bishops
+#   rooks(side)                    count [0..10]         Rooks          rooks
+#   queens(side)                   count [0..9]          Queens         queens
+#   minors(side)                   count [0..20]         MinorPieces    knights and bishops
+#   majors(side)                   count [0..19]         MajorPieces    rooks and queens
+#   pieces(side)                   count [0..15]         Material       knights, bishops, rooks and queens
+#   material(side)                 points [0..103]       Material       material in points (P1 N3 B3 R5 Q9)
+#   material_diff(side)            points [-103..103]    Material       material(us) - material(them), points
+#   bishop_pair(side)              flag [0..1]           Bishops        1 with bishops on both colours
+#   to_move(side)                  flag [0..1]           Evaluation     1 if the side is to move
+#   isolated_pawns(side)           count [0..8]          PawnStructure  isolated pawns
+#   doubled_pawns(side)            count [0..7]          PawnStructure  pawns with a friendly pawn behind them on the file
+#   pawn_islands(side)             count [0..4]          PawnStructure  groups of pawns on adjacent files
+#   passed_pawns(side)             count [0..8]          PassedPawns    passed pawns
+#   advanced_passers(side)         count [0..8]          PassedPawns    passed pawns on the 5th-7th rank
+#   protected_passers(side)        count [0..8]          PassedPawns    passed pawns defended by a pawn
+#   passer_rank(side)              rank [0..7]           PassedPawns    relative rank (2..7) of the most advanced passer, 0: none
+#   blocked_pawns(side)            count [0..8]          PawnStructure  pawns blocked by any unit
+#   central_pawns(side)            count [0..8]          PawnStructure  pawns on the d and e files
+#   pawn_center(side)              count [0..4]          PawnStructure  pawns on d4 e4 d5 e5
+#   pawns_queenside(side)          count [0..8]          PawnStructure  pawns on the a-d files
+#   pawns_kingside(side)           count [0..8]          PawnStructure  pawns on the e-h files
+#   queenside_majority(side)       flag [0..1]           PawnStructure  1 with more pawns on the a-c files
+#   kingside_majority(side)        flag [0..1]           PawnStructure  1 with more pawns on the f-h files
+#   pawns_on_bishop_color(side)    count [0..8]          Bishops        pawns on the colour of the only bishop (0 without exactly one bishop)
+#   blocked_pawns_on_bishop_color(side)count [0..8]          Bishops        blocked pawns on the colour of the only bishop
+#   holes(side)                    count [0..8]          PawnStructure  squares c-f of the own 3rd-4th rank that no own pawn can guard
+#   semiopen_files(side)           count [0..8]          Rooks          files without own pawns
+#   rooks_open_file(side)          count [0..10]         Rooks          rooks on files without pawns
+#   rooks_semiopen_file(side)      count [0..10]         Rooks          rooks on files with enemy pawns only
+#   doubled_rooks(side)            flag [0..1]           Rooks          1 with two rooks defending each other on a file
+#   connected_rooks(side)          flag [0..1]           Rooks          1 with two rooks defending each other
+#   rooks_on_seventh(side)         count [0..10]         Rooks          rooks/queens on the 7th rank, with enemy pawns there or the enemy king on the 8th
+#   knight_outposts(side)          count [0..10]         Knights        knights on outposts (as in the evaluation)
+#   bishop_outposts(side)          count [0..10]         Bishops        bishops on outposts
+#   outpost_squares(side)          count [0..24]         MinorPieces    outpost squares available
+#   central_knights(side)          count [0..10]         Knights        knights on c3-f6
+#   knights_on_rim(side)           count [0..10]         Knights        knights on the a and h files
+#   long_diagonal_bishops(side)    count [0..10]         Bishops        bishops seeing two center squares
+#   undeveloped_minors(side)       count [0..20]         MinorPieces    knights and bishops on the 1st rank
+#   queen_out_early(side)          flag [0..1]           Queens         1 with the queen off the 1st rank and two minors still at home
+#   king_center_distance(side)     distance [0..7]       KingSafety     distance of the king from d4-e5
+#   king_rank(side)                rank [1..8]           KingSafety     relative rank (1..8) of the king
+#   king_shelter(side)             count [0..6]          KingSafety     own pawns in front of the king (2 ranks)
+#   castled(side)                  flag [0..1]           KingSafety     1 with the king on the 1st rank, a-c or g-h files
+#   can_castle(side)               flag [0..1]           KingSafety     1 with castling rights
+#   king_ring_attacks(side)        count [0..24]         KingSafety     squares of the enemy king ring attacked
+#   king_ring_attackers(side)      count [0..15]         KingSafety     pieces attacking the enemy king ring
+#   king_passer_distance(side)     distance [0..8]       PassedPawns    distance of the king from the own most advanced passer (8: none)
+#   king_enemy_passer_distance(side)distance [0..8]       PassedPawns    distance of the king from the enemy most advanced passer (8: none)
+#   mobility(side)                 count [0..64]         Mobility       squares controlled in the mobility area
+#   center_control(side)           count [0..20]         Space          control of c3-f6, d4-e5 counted twice if doubled
+#   enemy_camp_control(side)       count [0..32]         Space          squares controlled in the enemy half
+#   space(side)                    count [0..12]         Space          safe squares c-f on the own 2nd-4th ranks
+#   attacked_pieces(side)          count [0..15]         Threats        enemy pieces attacked
+#   hanging(side)                  count [0..15]         Threats        enemy units attacked and undefended
+#   pinned(side)                   count [0..15]         Threats        own units pinned or shielding the own king
+

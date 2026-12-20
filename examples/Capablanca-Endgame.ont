@@ -1,0 +1,24 @@
+# ShashChess - Chess School ontology: example of a LAYERED school.
+# It inherits everything from Capablanca.ont (which inherits the base ontology) and only states
+# the differences: a sub-school, a period of the player, or the corrections of the GM.
+
+school  "Capablanca - endgame virtuoso"
+extends "Capablanca.ont"          # resolved also relative to this file's folder
+
+weight EndgameTechnique = 100 130  # a new concept of the parent school can be weighted too
+disable CAPA-013                   # the opening principles are not this layer's concern
+
+# A principle with the same id replaces the parent's one (all of it: group and priority too)
+principle CAPA-006
+  name    "The king is a fighting piece in the endgame"
+  concept EndgameTechnique
+  when    queens_on == 0 and phase < 56
+  group   KingInEndgame
+  priority 1
+  scale   5 - min(king_center_distance(us), 5)
+  score   0cp 14cp
+  say     "{Side}'s king heads for the centre ({where}): the endgame is a king's game."
+end
+
+# Relations can be removed too
+unrelate PassedPawns favours EndgameTechnique

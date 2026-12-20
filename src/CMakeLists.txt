@@ -26,6 +26,7 @@ set(SRCS
         livebook/analysis/Cp.cpp livebook/analysis/Analysis.cpp livebook/analysis/Wdl.cpp livebook/analysis/Mate.cpp
         livebook/LichessLivebook.cpp livebook/LichessMaster.cpp livebook/LichessPlayer.cpp livebook/LichessUsers.cpp
         livebook/LichessGames.cpp livebook/Proxy.cpp livebook/ChessDBContributor.cpp shashin/shashin_manager.cpp shashin/moveconfig.cpp
+        ontology/ontology.cpp ontology/ont_features.cpp ontology/ont_context.cpp quiescence.cpp
 )
 
 set(HEADERS
@@ -43,6 +44,7 @@ set(HEADERS
         livebook/LichessLivebook.h livebook/LichessMaster.h livebook/LichessPlayer.h livebook/LichessUsers.h livebook/Proxy.h
         livebook/LichessGames.h  livebook/ChessDBContributor.h
         livebook/json/json.hpp  shashin/shashin_manager.h shashin/moveconfig.h shashin/shashin_types.h shashin/shashin_position.h shashin/shashin_params.h
+        ontology/ontology.h ontology/ont_engine.h quiescence.h
 )
 
 # Set default values for options

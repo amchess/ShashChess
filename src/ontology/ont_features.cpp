@@ -1,0 +1,558 @@
+/*
+  ShashChess, a UCI chess playing engine derived from Stockfish
+  Copyright (C) 2004-2026 The Stockfish developers (see AUTHORS file)
+  Copyright (C) 2018-2026 The ShashChess developers (see AUTHORS file)
+
+  ShashChess is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  (at your option) any later version.
+
+  ShashChess is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with this program.  If not, see <http://www.gnu.org/licenses/>.
+*/
+
+
+// [SC:ontology] Feature vocabulary: the facts of a position that the principles of a chess school
+// can talk about. Every feature is an integer seen from the side 'us' (a count, a distance, a
+// flag 0/1); many also return the squares they are about ('where'), used by the verbal form.
+// Features belong to the detailed part of the evaluation: adding one here makes it available to
+// every school. Keep the names stable: they are the words of the .ont language.
+
+#include <algorithm>
+
+#include "ontology.h"
+#include "../bitboard.h"
+#include "../position.h"
+
+namespace ShashChess {
+
+namespace Ontology {
+
+namespace {
+
+constexpr Bitboard BigCenter = (FileCBB | FileDBB | FileEBB | FileFBB)
+                             & (Rank3BB | Rank4BB | Rank5BB | Rank6BB);
+
+inline Bitboard pawn_attacks(Color c, Bitboard b) {
+    return c == WHITE ? pawn_attacks_bb<WHITE>(b) : pawn_attacks_bb<BLACK>(b);
+}
+inline Bitboard up(Color c, Bitboard b) { return c == WHITE ? shift<NORTH>(b) : shift<SOUTH>(b); }
+inline Bitboard down(Color c, Bitboard b) {
+    return c == WHITE ? shift<SOUTH>(b) : shift<NORTH>(b);
+}
+inline Bitboard relative_rank_bb(Color c, Rank r) {
+    return rank_bb(Rank(c == WHITE ? r : RANK_8 - r));
+}
+inline int ret(Bitboard b, Bitboard* where) {
+    if (where)
+        *where = b;
+    return popcount(b);
+}
+inline int flag(bool v, Bitboard b, Bitboard* where) {
+    if (where && v)
+        *where = b;
+    return v;
+}
+inline int points(const Position& pos, Color c) {
+    return pos.count<PAWN>(c) + 3 * (pos.count<KNIGHT>(c) + pos.count<BISHOP>(c))
+         + 5 * pos.count<ROOK>(c) + 9 * pos.count<QUEEN>(c);
+}
+Bitboard files_with(Bitboard b) {
+    Bitboard f = 0;
+    for (File x = FILE_A; x <= FILE_H; ++x)
+        if (b & file_bb(x))
+            f |= file_bb(x);
+    return f;
+}
+Bitboard isolated(const Position& pos, Color us) {
+    Bitboard own = pos.pieces(us, PAWN), r = 0, b = own;
+    while (b)
+    {
+        Square s = pop_lsb(b);
+        if (!(own & adjacent_files_bb(s)))
+            r |= s;
+    }
+    return r;
+}
+Bitboard outposts(const EvalContext& x, Color us) {
+    const Bitboard ranks = us == WHITE ? Rank4BB | Rank5BB | Rank6BB : Rank5BB | Rank4BB | Rank3BB;
+    return ranks & (x.attackedBy[us][PAWN] | down(us, x.pos.pieces(PAWN)))
+         & ~x.attackSpan[~us];
+}
+Square most_advanced(Color us, Bitboard b) {
+    return b ? (us == WHITE ? msb(b) : lsb(b)) : SQ_NONE;
+}
+
+// ---- global facts --------------------------------------------------------------------------------
+int f_phase(const EvalContext& x, Color, Bitboard*) { return x.phase; }
+int f_ply(const EvalContext& x, Color, Bitboard*) { return x.pos.game_ply(); }
+int f_open_files(const EvalContext& x, Color, Bitboard* w) {
+    Bitboard f = ~files_with(x.pos.pieces(PAWN));
+    if (w)
+        *w = f & (Rank1BB | Rank8BB);
+    return popcount(f & Rank1BB);
+}
+int f_pawns_both_flanks(const EvalContext& x, Color, Bitboard*) {
+    return bool(x.pos.pieces(PAWN) & QueenSide) && bool(x.pos.pieces(PAWN) & KingSide);
+}
+int f_opposite_bishops(const EvalContext& x, Color, Bitboard*) { return opposite_bishops(x.pos); }
+int f_queens_on(const EvalContext& x, Color, Bitboard*) { return x.pos.count<QUEEN>(); }
+int f_total_pieces(const EvalContext& x, Color, Bitboard*) {
+    return popcount(x.pos.pieces() & ~x.pos.pieces(PAWN, KING));
+}
+int f_total_pawns(const EvalContext& x, Color, Bitboard*) { return x.pos.count<PAWN>(); }
+int f_closed_center(const EvalContext& x, Color, Bitboard* w) {
+    // blocked pawns facing each other on the d and e files
+    Bitboard b = x.pos.pieces(WHITE, PAWN) & shift<SOUTH>(x.pos.pieces(BLACK, PAWN))
+               & (FileDBB | FileEBB);
+    return ret(b, w);
+}
+
+// ---- material ------------------------------------------------------------------------------------
+int f_pawns(const EvalContext& x, Color us, Bitboard* w) { return ret(x.pos.pieces(us, PAWN), w); }
+int f_knights(const EvalContext& x, Color us, Bitboard* w) {
+    return ret(x.pos.pieces(us, KNIGHT), w);
+}
+int f_bishops(const EvalContext& x, Color us, Bitboard* w) {
+    return ret(x.pos.pieces(us, BISHOP), w);
+}
+int f_rooks(const EvalContext& x, Color us, Bitboard* w) { return ret(x.pos.pieces(us, ROOK), w); }
+int f_queens(const EvalContext& x, Color us, Bitboard* w) { return ret(x.pos.pieces(us, QUEEN), w); }
+int f_minors(const EvalContext& x, Color us, Bitboard* w) {
+    return ret(x.pos.pieces(us, KNIGHT, BISHOP), w);
+}
+int f_majors(const EvalContext& x, Color us, Bitboard* w) {
+    return ret(x.pos.pieces(us, ROOK, QUEEN), w);
+}
+int f_pieces(const EvalContext& x, Color us, Bitboard* w) {
+    return ret(x.pos.pieces(us) & ~x.pos.pieces(PAWN, KING), w);
+}
+int f_material(const EvalContext& x, Color us, Bitboard*) { return points(x.pos, us); }
+int f_material_diff(const EvalContext& x, Color us, Bitboard*) {
+    return points(x.pos, us) - points(x.pos, ~us);
+}
+int f_bishop_pair(const EvalContext& x, Color us, Bitboard* w) {
+    Bitboard b = x.pos.pieces(us, BISHOP);
+    return flag(bool(b & DarkSquares) && bool(b & ~DarkSquares), b, w);
+}
+int f_to_move(const EvalContext& x, Color us, Bitboard*) { return x.pos.side_to_move() == us; }
+
+// ---- pawn structure ------------------------------------------------------------------------------
+int f_isolated_pawns(const EvalContext& x, Color us, Bitboard* w) {
+    return ret(isolated(x.pos, us), w);
+}
+int f_doubled_pawns(const EvalContext& x, Color us, Bitboard* w) {
+    Bitboard own = x.pos.pieces(us, PAWN);
+    return ret(own & up(us, own), w);
+}
+int f_pawn_islands(const EvalContext& x, Color us, Bitboard*) {
+    int  n = 0;
+    bool in = false;
+    for (File f = FILE_A; f <= FILE_H; ++f)
+    {
+        bool p = x.pos.pieces(us, PAWN) & file_bb(f);
+        n += p && !in;
+        in = p;
+    }
+    return n;
+}
+int f_passed_pawns(const EvalContext& x, Color us, Bitboard* w) {
+    return ret(x.passed[us], w);
+}
+int f_advanced_passers(const EvalContext& x, Color us, Bitboard* w) {
+    Bitboard r = relative_rank_bb(us, RANK_5) | relative_rank_bb(us, RANK_6)
+               | relative_rank_bb(us, RANK_7);
+    return ret(x.passed[us] & r, w);
+}
+int f_protected_passers(const EvalContext& x, Color us, Bitboard* w) {
+    return ret(x.passed[us] & x.attackedBy[us][PAWN], w);
+}
+int f_passer_rank(const EvalContext& x, Color us, Bitboard* w) {
+    Square s = most_advanced(us, x.passed[us]);
+    if (s == SQ_NONE)
+        return 0;
+    if (w)
+        *w = square_bb(s);
+    return int(relative_rank(us, s)) + 1;
+}
+int f_blocked_pawns(const EvalContext& x, Color us, Bitboard* w) {
+    return ret(x.pos.pieces(us, PAWN) & down(us, x.pos.pieces()), w);
+}
+int f_central_pawns(const EvalContext& x, Color us, Bitboard* w) {
+    return ret(x.pos.pieces(us, PAWN) & (FileDBB | FileEBB), w);
+}
+int f_pawn_center(const EvalContext& x, Color us, Bitboard* w) {
+    return ret(x.pos.pieces(us, PAWN) & Center, w);
+}
+int f_pawns_queenside(const EvalContext& x, Color us, Bitboard* w) {
+    return ret(x.pos.pieces(us, PAWN) & QueenSide, w);
+}
+int f_pawns_kingside(const EvalContext& x, Color us, Bitboard* w) {
+    return ret(x.pos.pieces(us, PAWN) & KingSide, w);
+}
+int f_queenside_majority(const EvalContext& x, Color us, Bitboard* w) {
+    Bitboard qs = FileABB | FileBBB | FileCBB;
+    return flag(popcount(x.pos.pieces(us, PAWN) & qs) > popcount(x.pos.pieces(~us, PAWN) & qs),
+                x.pos.pieces(us, PAWN) & qs, w);
+}
+int f_kingside_majority(const EvalContext& x, Color us, Bitboard* w) {
+    Bitboard ks = FileFBB | FileGBB | FileHBB;
+    return flag(popcount(x.pos.pieces(us, PAWN) & ks) > popcount(x.pos.pieces(~us, PAWN) & ks),
+                x.pos.pieces(us, PAWN) & ks, w);
+}
+// Our pawns on the colour of our bishop (only with a single bishop: 0 otherwise)
+int f_pawns_on_bishop_color(const EvalContext& x, Color us, Bitboard* w) {
+    Bitboard b = x.pos.pieces(us, BISHOP);
+    if (!b || more_than_one(b))
+        return 0;
+    Bitboard color = (b & DarkSquares) ? DarkSquares : ~DarkSquares;
+    return ret(x.pos.pieces(us, PAWN) & color, w);
+}
+int f_blocked_pawns_on_bishop_color(const EvalContext& x, Color us, Bitboard* w) {
+    Bitboard b = x.pos.pieces(us, BISHOP);
+    if (!b || more_than_one(b))
+        return 0;
+    Bitboard color = (b & DarkSquares) ? DarkSquares : ~DarkSquares;
+    return ret(x.pos.pieces(us, PAWN) & color & down(us, x.pos.pieces()), w);
+}
+// Holes of our camp: squares of the central files on our 3rd-4th ranks no pawn of ours can guard
+int f_holes(const EvalContext& x, Color us, Bitboard* w) {
+    Bitboard camp = CenterFiles & (relative_rank_bb(us, RANK_3) | relative_rank_bb(us, RANK_4));
+    return ret(camp & ~x.attackSpan[us] & ~x.pos.pieces(us, PAWN), w);
+}
+
+// ---- pieces --------------------------------------------------------------------------------------
+int f_semiopen_files(const EvalContext& x, Color us, Bitboard*) {
+    return popcount(~files_with(x.pos.pieces(us, PAWN)) & Rank1BB);
+}
+int f_rooks_open_file(const EvalContext& x, Color us, Bitboard* w) {
+    return ret(x.pos.pieces(us, ROOK) & ~files_with(x.pos.pieces(PAWN)), w);
+}
+int f_rooks_semiopen_file(const EvalContext& x, Color us, Bitboard* w) {
+    Bitboard semi = ~files_with(x.pos.pieces(us, PAWN)) & files_with(x.pos.pieces(~us, PAWN));
+    return ret(x.pos.pieces(us, ROOK) & semi, w);
+}
+int f_doubled_rooks(const EvalContext& x, Color us, Bitboard* w) {
+    Bitboard r = x.pos.pieces(us, ROOK), d = 0, b = r;
+    while (b)
+    {
+        Square s = pop_lsb(b);
+        if (attacks_bb<ROOK>(s, x.pos.pieces()) & r & file_bb(s))
+            d |= s;
+    }
+    return flag(bool(d), d, w);
+}
+int f_connected_rooks(const EvalContext& x, Color us, Bitboard* w) {
+    Bitboard r = x.pos.pieces(us, ROOK);
+    if (popcount(r) < 2)
+        return 0;
+    Square s = lsb(r);
+    return flag(bool(attacks_bb<ROOK>(s, x.pos.pieces()) & r), r, w);
+}
+// Rooks (and queens) on the 7th rank with enemy pawns there or the enemy king on the 8th
+int f_rooks_on_seventh(const EvalContext& x, Color us, Bitboard* w) {
+    Bitboard r7 = relative_rank_bb(us, RANK_7);
+    if (!(x.pos.pieces(~us, PAWN) & r7)
+        && !(x.pos.pieces(~us, KING) & relative_rank_bb(us, RANK_8)))
+        return 0;
+    return ret(x.pos.pieces(us, ROOK, QUEEN) & r7, w);
+}
+int f_knight_outposts(const EvalContext& x, Color us, Bitboard* w) {
+    return ret(x.pos.pieces(us, KNIGHT) & outposts(x, us), w);
+}
+int f_bishop_outposts(const EvalContext& x, Color us, Bitboard* w) {
+    return ret(x.pos.pieces(us, BISHOP) & outposts(x, us), w);
+}
+int f_outpost_squares(const EvalContext& x, Color us, Bitboard* w) {
+    return ret(outposts(x, us) & ~x.pos.pieces(us, PAWN), w);
+}
+int f_central_knights(const EvalContext& x, Color us, Bitboard* w) {
+    return ret(x.pos.pieces(us, KNIGHT) & BigCenter, w);
+}
+int f_knights_on_rim(const EvalContext& x, Color us, Bitboard* w) {
+    return ret(x.pos.pieces(us, KNIGHT) & (FileABB | FileHBB), w);
+}
+int f_long_diagonal_bishops(const EvalContext& x, Color us, Bitboard* w) {
+    Bitboard b = x.pos.pieces(us, BISHOP), r = 0;
+    while (b)
+    {
+        Square s = pop_lsb(b);
+        if (more_than_one(attacks_bb<BISHOP>(s, x.pos.pieces(PAWN)) & Center))
+            r |= s;
+    }
+    return ret(r, w);
+}
+int f_undeveloped_minors(const EvalContext& x, Color us, Bitboard* w) {
+    return ret(x.pos.pieces(us, KNIGHT, BISHOP) & relative_rank_bb(us, RANK_1), w);
+}
+int f_queen_out_early(const EvalContext& x, Color us, Bitboard* w) {
+    Bitboard q = x.pos.pieces(us, QUEEN) & ~relative_rank_bb(us, RANK_1);
+    return flag(q && popcount(x.pos.pieces(us, KNIGHT, BISHOP) & relative_rank_bb(us, RANK_1)) >= 2,
+                q, w);
+}
+
+// ---- king ----------------------------------------------------------------------------------------
+int f_king_center_distance(const EvalContext& x, Color us, Bitboard* w) {
+    Square k = x.pos.square<KING>(us);
+    if (w)
+        *w = square_bb(k);
+    return std::min({distance(k, SQ_D4), distance(k, SQ_E4), distance(k, SQ_D5), distance(k, SQ_E5)});
+}
+int f_king_rank(const EvalContext& x, Color us, Bitboard* w) {
+    Square k = x.pos.square<KING>(us);
+    if (w)
+        *w = square_bb(k);
+    return int(relative_rank(us, k)) + 1;
+}
+int f_king_shelter(const EvalContext& x, Color us, Bitboard* w) {
+    Square   k   = x.pos.square<KING>(us);
+    Bitboard zone = (adjacent_files_bb(k) | file_bb(k)) & forward_ranks_bb(us, k);
+    zone &= up(us, square_bb(k)) | up(us, up(us, square_bb(k))) | up(us, attacks_bb<KING>(k))
+          | up(us, up(us, attacks_bb<KING>(k)));
+    return ret(x.pos.pieces(us, PAWN) & zone, w);
+}
+int f_castled(const EvalContext& x, Color us, Bitboard* w) {
+    Square k = x.pos.square<KING>(us);
+    File   f = file_of(k);
+    return flag(relative_rank(us, k) == RANK_1 && (f <= FILE_C || f >= FILE_G), square_bb(k), w);
+}
+int f_can_castle(const EvalContext& x, Color us, Bitboard*) {
+    return bool(castling_rights(x.pos, us));
+}
+int f_king_ring_attacks(const EvalContext& x, Color us, Bitboard* w) {
+    return ret(x.attackedBy[us][ALL_PIECES] & x.kingRing[~us], w);
+}
+int f_king_ring_attackers(const EvalContext& x, Color us, Bitboard* w) {
+    Bitboard r = 0;
+    for (PieceType pt : {KNIGHT, BISHOP, ROOK, QUEEN})
+    {
+        Bitboard b = x.pos.pieces(us, pt);
+        while (b)
+        {
+            Square s = pop_lsb(b);
+            if (attacks_bb(pt, s, x.pos.pieces()) & x.kingRing[~us])
+                r |= s;
+        }
+    }
+    return ret(r, w);
+}
+int f_king_passer_distance(const EvalContext& x, Color us, Bitboard* w) {
+    Square s = most_advanced(us, x.passed[us]);
+    if (s == SQ_NONE)
+        return 8;
+    if (w)
+        *w = square_bb(s);
+    return distance(x.pos.square<KING>(us), s);
+}
+int f_king_enemy_passer_distance(const EvalContext& x, Color us, Bitboard* w) {
+    Square s = most_advanced(~us, x.passed[~us]);
+    if (s == SQ_NONE)
+        return 8;
+    if (w)
+        *w = square_bb(s);
+    return distance(x.pos.square<KING>(us), s);
+}
+
+// ---- activity, space, threats --------------------------------------------------------------------
+int f_mobility(const EvalContext& x, Color us, Bitboard* w) {
+    return ret(x.attackedBy[us][ALL_PIECES] & x.mobilityArea[us], w);
+}
+int f_center_control(const EvalContext& x, Color us, Bitboard* w) {
+    Bitboard c = x.attackedBy[us][ALL_PIECES] & BigCenter;
+    if (w)
+        *w = c;
+    return popcount(c) + popcount(x.attackedBy2[us] & Center);
+}
+int f_enemy_camp_control(const EvalContext& x, Color us, Bitboard* w) {
+    Bitboard camp = us == WHITE ? Rank5BB | Rank6BB | Rank7BB | Rank8BB
+                                : Rank4BB | Rank3BB | Rank2BB | Rank1BB;
+    return ret(x.attackedBy[us][ALL_PIECES] & camp, w);
+}
+int f_space(const EvalContext& x, Color us, Bitboard* w) {
+    Bitboard mask = CenterFiles
+                  & (relative_rank_bb(us, RANK_2) | relative_rank_bb(us, RANK_3)
+                     | relative_rank_bb(us, RANK_4));
+    return ret(mask & ~x.pos.pieces(us, PAWN) & ~x.attackedBy[~us][PAWN], w);
+}
+int f_attacked_pieces(const EvalContext& x, Color us, Bitboard* w) {
+    return ret(x.pos.pieces(~us) & ~x.pos.pieces(PAWN, KING) & x.attackedBy[us][ALL_PIECES], w);
+}
+int f_hanging(const EvalContext& x, Color us, Bitboard* w) {
+    return ret(x.pos.pieces(~us) & ~x.pos.pieces(KING) & x.attackedBy[us][ALL_PIECES]
+                 & ~x.attackedBy[~us][ALL_PIECES],
+               w);
+}
+int f_pinned(const EvalContext& x, Color us, Bitboard* w) {
+    return ret(x.pos.blockers_for_king(us) & x.pos.pieces(us), w);
+}
+
+const std::vector<FeatureInfo> Vocabulary = {
+  // global
+  {"phase", false, f_phase, "game phase of the material: 128 full middlegame .. 0 pure endgame",
+   FeatureType::Phase, 0, 128, "Evaluation"},
+  {"ply", false, f_ply, "plies played since the start of the game",
+   FeatureType::Ply, 0, 1000, "Evaluation"},
+  {"open_files", false, f_open_files, "files without pawns",
+   FeatureType::Count, 0, 8, "Rooks"},
+  {"pawns_both_flanks", false, f_pawns_both_flanks, "1 if there are pawns on both flanks",
+   FeatureType::Flag, 0, 1, "PawnStructure"},
+  {"opposite_bishops", false, f_opposite_bishops, "1 with one bishop each, on opposite colours",
+   FeatureType::Flag, 0, 1, "Bishops"},
+  {"queens_on", false, f_queens_on, "queens on the board",
+   FeatureType::Count, 0, 18, "Queens"},
+  {"total_pieces", false, f_total_pieces, "knights, bishops, rooks and queens on the board",
+   FeatureType::Count, 0, 30, "Material"},
+  {"total_pawns", false, f_total_pawns, "pawns on the board",
+   FeatureType::Count, 0, 16, "PawnStructure"},
+  {"closed_center", false, f_closed_center, "blocked pawn pairs on the d and e files",
+   FeatureType::Count, 0, 2, "PawnStructure"},
+  // material
+  {"pawns", true, f_pawns, "pawns",
+   FeatureType::Count, 0, 8, "Material"},
+  {"knights", true, f_knights, "knights",
+   FeatureType::Count, 0, 10, "Knights"},
+  {"bishops", true, f_bishops, "bishops",
+   FeatureType::Count, 0, 10, "Bishops"},
+  {"rooks", true, f_rooks, "rooks",
+   FeatureType::Count, 0, 10, "Rooks"},
+  {"queens", true, f_queens, "queens",
+   FeatureType::Count, 0, 9, "Queens"},
+  {"minors", true, f_minors, "knights and bishops",
+   FeatureType::Count, 0, 20, "MinorPieces"},
+  {"majors", true, f_majors, "rooks and queens",
+   FeatureType::Count, 0, 19, "MajorPieces"},
+  {"pieces", true, f_pieces, "knights, bishops, rooks and queens",
+   FeatureType::Count, 0, 15, "Material"},
+  {"material", true, f_material, "material in points (P1 N3 B3 R5 Q9)",
+   FeatureType::Points, 0, 103, "Material"},
+  {"material_diff", true, f_material_diff, "material(us) - material(them), points",
+   FeatureType::Points, -103, 103, "Material"},
+  {"bishop_pair", true, f_bishop_pair, "1 with bishops on both colours",
+   FeatureType::Flag, 0, 1, "Bishops"},
+  {"to_move", true, f_to_move, "1 if the side is to move",
+   FeatureType::Flag, 0, 1, "Evaluation"},
+  // pawn structure
+  {"isolated_pawns", true, f_isolated_pawns, "isolated pawns",
+   FeatureType::Count, 0, 8, "PawnStructure"},
+  {"doubled_pawns", true, f_doubled_pawns, "pawns with a friendly pawn behind them on the file",
+   FeatureType::Count, 0, 7, "PawnStructure"},
+  {"pawn_islands", true, f_pawn_islands, "groups of pawns on adjacent files",
+   FeatureType::Count, 0, 4, "PawnStructure"},
+  {"passed_pawns", true, f_passed_pawns, "passed pawns",
+   FeatureType::Count, 0, 8, "PassedPawns"},
+  {"advanced_passers", true, f_advanced_passers, "passed pawns on the 5th-7th rank",
+   FeatureType::Count, 0, 8, "PassedPawns"},
+  {"protected_passers", true, f_protected_passers, "passed pawns defended by a pawn",
+   FeatureType::Count, 0, 8, "PassedPawns"},
+  {"passer_rank", true, f_passer_rank, "relative rank (2..7) of the most advanced passer, 0: none",
+   FeatureType::Rank, 0, 7, "PassedPawns"},
+  {"blocked_pawns", true, f_blocked_pawns, "pawns blocked by any unit",
+   FeatureType::Count, 0, 8, "PawnStructure"},
+  {"central_pawns", true, f_central_pawns, "pawns on the d and e files",
+   FeatureType::Count, 0, 8, "PawnStructure"},
+  {"pawn_center", true, f_pawn_center, "pawns on d4 e4 d5 e5",
+   FeatureType::Count, 0, 4, "PawnStructure"},
+  {"pawns_queenside", true, f_pawns_queenside, "pawns on the a-d files",
+   FeatureType::Count, 0, 8, "PawnStructure"},
+  {"pawns_kingside", true, f_pawns_kingside, "pawns on the e-h files",
+   FeatureType::Count, 0, 8, "PawnStructure"},
+  {"queenside_majority", true, f_queenside_majority, "1 with more pawns on the a-c files",
+   FeatureType::Flag, 0, 1, "PawnStructure"},
+  {"kingside_majority", true, f_kingside_majority, "1 with more pawns on the f-h files",
+   FeatureType::Flag, 0, 1, "PawnStructure"},
+  {"pawns_on_bishop_color", true, f_pawns_on_bishop_color, "pawns on the colour of the only bishop (0 without exactly one bishop)",
+   FeatureType::Count, 0, 8, "Bishops"},
+  {"blocked_pawns_on_bishop_color", true, f_blocked_pawns_on_bishop_color, "blocked pawns on the colour of the only bishop",
+   FeatureType::Count, 0, 8, "Bishops"},
+  {"holes", true, f_holes, "squares c-f of the own 3rd-4th rank that no own pawn can guard",
+   FeatureType::Count, 0, 8, "PawnStructure"},
+  // pieces
+  {"semiopen_files", true, f_semiopen_files, "files without own pawns",
+   FeatureType::Count, 0, 8, "Rooks"},
+  {"rooks_open_file", true, f_rooks_open_file, "rooks on files without pawns",
+   FeatureType::Count, 0, 10, "Rooks"},
+  {"rooks_semiopen_file", true, f_rooks_semiopen_file, "rooks on files with enemy pawns only",
+   FeatureType::Count, 0, 10, "Rooks"},
+  {"doubled_rooks", true, f_doubled_rooks, "1 with two rooks defending each other on a file",
+   FeatureType::Flag, 0, 1, "Rooks"},
+  {"connected_rooks", true, f_connected_rooks, "1 with two rooks defending each other",
+   FeatureType::Flag, 0, 1, "Rooks"},
+  {"rooks_on_seventh", true, f_rooks_on_seventh, "rooks/queens on the 7th rank, with enemy pawns there or the enemy king on the 8th",
+   FeatureType::Count, 0, 10, "Rooks"},
+  {"knight_outposts", true, f_knight_outposts, "knights on outposts (as in the evaluation)",
+   FeatureType::Count, 0, 10, "Knights"},
+  {"bishop_outposts", true, f_bishop_outposts, "bishops on outposts",
+   FeatureType::Count, 0, 10, "Bishops"},
+  {"outpost_squares", true, f_outpost_squares, "outpost squares available",
+   FeatureType::Count, 0, 24, "MinorPieces"},
+  {"central_knights", true, f_central_knights, "knights on c3-f6",
+   FeatureType::Count, 0, 10, "Knights"},
+  {"knights_on_rim", true, f_knights_on_rim, "knights on the a and h files",
+   FeatureType::Count, 0, 10, "Knights"},
+  {"long_diagonal_bishops", true, f_long_diagonal_bishops, "bishops seeing two center squares",
+   FeatureType::Count, 0, 10, "Bishops"},
+  {"undeveloped_minors", true, f_undeveloped_minors, "knights and bishops on the 1st rank",
+   FeatureType::Count, 0, 20, "MinorPieces"},
+  {"queen_out_early", true, f_queen_out_early, "1 with the queen off the 1st rank and two minors still at home",
+   FeatureType::Flag, 0, 1, "Queens"},
+  // king
+  {"king_center_distance", true, f_king_center_distance, "distance of the king from d4-e5",
+   FeatureType::Distance, 0, 7, "KingSafety"},
+  {"king_rank", true, f_king_rank, "relative rank (1..8) of the king",
+   FeatureType::Rank, 1, 8, "KingSafety"},
+  {"king_shelter", true, f_king_shelter, "own pawns in front of the king (2 ranks)",
+   FeatureType::Count, 0, 6, "KingSafety"},
+  {"castled", true, f_castled, "1 with the king on the 1st rank, a-c or g-h files",
+   FeatureType::Flag, 0, 1, "KingSafety"},
+  {"can_castle", true, f_can_castle, "1 with castling rights",
+   FeatureType::Flag, 0, 1, "KingSafety"},
+  {"king_ring_attacks", true, f_king_ring_attacks, "squares of the enemy king ring attacked",
+   FeatureType::Count, 0, 24, "KingSafety"},
+  {"king_ring_attackers", true, f_king_ring_attackers, "pieces attacking the enemy king ring",
+   FeatureType::Count, 0, 15, "KingSafety"},
+  {"king_passer_distance", true, f_king_passer_distance, "distance of the king from the own most advanced passer (8: none)",
+   FeatureType::Distance, 0, 8, "PassedPawns"},
+  {"king_enemy_passer_distance", true, f_king_enemy_passer_distance, "distance of the king from the enemy most advanced passer (8: none)",
+   FeatureType::Distance, 0, 8, "PassedPawns"},
+  // activity
+  {"mobility", true, f_mobility, "squares controlled in the mobility area",
+   FeatureType::Count, 0, 64, "Mobility"},
+  {"center_control", true, f_center_control, "control of c3-f6, d4-e5 counted twice if doubled",
+   FeatureType::Count, 0, 20, "Space"},
+  {"enemy_camp_control", true, f_enemy_camp_control, "squares controlled in the enemy half",
+   FeatureType::Count, 0, 32, "Space"},
+  {"space", true, f_space, "safe squares c-f on the own 2nd-4th ranks",
+   FeatureType::Count, 0, 12, "Space"},
+  {"attacked_pieces", true, f_attacked_pieces, "enemy pieces attacked",
+   FeatureType::Count, 0, 15, "Threats"},
+  {"hanging", true, f_hanging, "enemy units attacked and undefended",
+   FeatureType::Count, 0, 15, "Threats"},
+  {"pinned", true, f_pinned, "own units pinned or shielding the own king",
+   FeatureType::Count, 0, 15, "Threats"},
+};
+
+}  // namespace
+
+const std::vector<FeatureInfo>& features() { return Vocabulary; }
+
+const char* type_name(FeatureType t) {
+    static const char* names[] = {"flag", "count", "distance", "rank", "phase", "ply", "points"};
+    return names[int(t)];
+}
+
+int feature_id(const std::string& name) {
+    for (size_t i = 0; i < Vocabulary.size(); ++i)
+        if (name == Vocabulary[i].name)
+            return int(i);
+    return -1;
+}
+
+}  // namespace Ontology
+
+}  // namespace ShashChess

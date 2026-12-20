@@ -51,6 +51,9 @@ Value evaluate(const NNUE::Network&           network,
                Eval::NNUE::AccumulatorCaches& caches,
                int                            optimism);
 
+// [SC:ontology] Attaches the constants of the blend of evaluate() to the ontology
+void register_parameters();
+
 // [SC:trace] evaluate() without the "not in check" assertion (trace probes only)
 Value evaluate_unchecked(const NNUE::Network&           network,
                          const Position&                pos,

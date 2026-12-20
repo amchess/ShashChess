@@ -49,6 +49,7 @@
 #include "learn/learn.h"      //learning
 #include "book/book.h"        //book management
 #include "mcts/montecarlo.h"  //mcts
+#include "ontology/ontology.h"  // [SC:ontology]
 
 namespace ShashChess {
 
@@ -136,6 +137,13 @@ Engine::Engine(std::optional<std::filesystem::path> path) :
                        ShashChess::Search::Skill::HighestElo));
 
     options.add("UCI_ShowWDL", Option(true));
+
+    // [SC:ontology] Chess school: "base" (the base ontology, i.e. the original evaluation) or the
+    // path of a .ont file that specialises/extends it (see doc/ChessSchoolOntology.md)
+    options.add("Chess School", Option("base", [](const Option& o) {
+                    Ontology::load_school(o);
+                    return std::nullopt;
+                }));
 
     // Book management
     for (int i = 0; i < BookManager::NumberOfBooks; ++i)
