@@ -227,6 +227,107 @@ int f_holes(const EvalContext& x, Color us, Bitboard* w) {
     return ret(camp & ~x.attackSpan[us] & ~x.pos.pieces(us, PAWN), w);
 }
 
+#define SPAN(x, c) (x.attackSpan[(c)])
+// ---- colour of the squares (school of Lexy Ortega: the "colour advantage") ----------------------
+// The weight of a side on a colour complex: the pieces that can act on squares of that colour,
+// i.e. knights and queens (both colours) and the bishops standing on that colour. Rooks act on
+// files and ranks, not on a colour. The colour of a side is the complex where its weight exceeds
+// the enemy's most (ties: where the enemy has more permissive squares).
+constexpr Bitboard LightSquares = ~DarkSquares;
+
+// the enemy half without its back rank: the own 5th to 7th rank
+inline Bitboard enemy_half(Color us) {
+    return us == WHITE ? Rank5BB | Rank6BB | Rank7BB : Rank4BB | Rank3BB | Rank2BB;
+}
+inline int colour_weight(const Position& pos, Color c, Bitboard colour) {
+    return pos.count<KNIGHT>(c) + pos.count<QUEEN>(c) + popcount(pos.pieces(c, BISHOP) & colour);
+}
+// squares of 'colour' on our 5th-7th rank that no enemy pawn can ever guard
+inline Bitboard permissive(const EvalContext& x, Color us, Bitboard colour) {
+    return colour & enemy_half(us) & ~SPAN(x, ~us) & ~x.pos.pieces(~us, PAWN);
+}
+Bitboard our_colour(const EvalContext& x, Color us) {
+    int el = colour_weight(x.pos, us, LightSquares) - colour_weight(x.pos, ~us, LightSquares);
+    int ed = colour_weight(x.pos, us, DarkSquares) - colour_weight(x.pos, ~us, DarkSquares);
+    if (el != ed)
+        return el > ed ? LightSquares : DarkSquares;
+    return popcount(permissive(x, us, LightSquares)) >= popcount(permissive(x, us, DarkSquares))
+           ? LightSquares
+           : DarkSquares;
+}
+// Extra weight on our colour: the "peso in più"
+int f_colour_weight_edge(const EvalContext& x, Color us, Bitboard* w) {
+    Bitboard c = our_colour(x, us);
+    int      e = colour_weight(x.pos, us, c) - colour_weight(x.pos, ~us, c);
+    if (w)
+        *w = x.pos.pieces(us, BISHOP) & c;
+    return std::max(e, 0);
+}
+// Permissive enemy pawn structure on our colour
+int f_colour_holes(const EvalContext& x, Color us, Bitboard* w) {
+    return ret(permissive(x, us, our_colour(x, us)), w);
+}
+// The colour advantage: both components, extra weight and at least two permissive squares
+int f_colour_advantage(const EvalContext& x, Color us, Bitboard* w) {
+    Bitboard c     = our_colour(x, us);
+    int      e     = colour_weight(x.pos, us, c) - colour_weight(x.pos, ~us, c);
+    Bitboard holes = permissive(x, us, c);
+    if (e < 1 || popcount(holes) < 2)
+        return 0;
+    if (w)
+        *w = holes;
+    return e;
+}
+// Squares of our colour on our 5th-7th rank that we control
+int f_colour_control(const EvalContext& x, Color us, Bitboard* w) {
+    return ret(our_colour(x, us) & enemy_half(us) & x.attackedBy[us][ALL_PIECES], w);
+}
+// Our minor pieces and queen on squares of our colour beyond our 3rd rank
+int f_pieces_on_colour(const EvalContext& x, Color us, Bitboard* w) {
+    Bitboard fwd = us == WHITE ? ~(Rank1BB | Rank2BB | Rank3BB) : ~(Rank8BB | Rank7BB | Rank6BB);
+    return ret((x.pos.pieces(us, KNIGHT, BISHOP) | x.pos.pieces(us, QUEEN)) & our_colour(x, us) & fwd,
+               w);
+}
+// Fianchetto: own pawn on g3/b3 (g6/b6) with the bishop on g2/b2 (g7/b7)
+int f_fianchetto(const EvalContext& x, Color us, Bitboard* w) {
+    Bitboard b = 0;
+    const Square p[2] = {relative_square(us, SQ_G3), relative_square(us, SQ_B3)};
+    const Square s[2] = {relative_square(us, SQ_G2), relative_square(us, SQ_B2)};
+    for (int i = 0; i < 2; ++i)
+        if ((x.pos.pieces(us, PAWN) & p[i]) && (x.pos.pieces(us, BISHOP) & s[i]))
+            b |= s[i];
+    return ret(b, w);
+}
+// Weak colour around the own king: squares near the king that no own pawn can guard, of the
+// colour of a bishop we no longer have while the enemy keeps one there (e.g. a fianchetto
+// without its bishop)
+int f_king_colour_holes(const EvalContext& x, Color us, Bitboard* w) {
+    Bitboard zone = x.kingRing[us] | attacks_bb<KING>(x.pos.square<KING>(us));
+    Bitboard weak = 0;
+    for (Bitboard c : {LightSquares, DarkSquares})
+        if (!(x.pos.pieces(us, BISHOP) & c) && (x.pos.pieces(~us, BISHOP) & c))
+            weak |= c;
+    return ret(zone & weak & ~relative_rank_bb(us, RANK_1) & ~SPAN(x, us) & ~x.pos.pieces(us, PAWN), w);
+}
+// The enemy majority is spoiled: a flank (a-c or f-h) where the enemy has more pawns but its
+// pawns there are blocked by our units, doubled or isolated
+int f_majority_spoiled(const EvalContext& x, Color us, Bitboard* w) {
+    const Color them = ~us;
+    Bitboard    r    = 0;
+    for (Bitboard flank : {FileABB | FileBBB | FileCBB, FileFBB | FileGBB | FileHBB})
+    {
+        Bitboard theirs = x.pos.pieces(them, PAWN) & flank, ours = x.pos.pieces(us, PAWN) & flank;
+        if (popcount(theirs) <= popcount(ours))
+            continue;
+        Bitboard blocked = theirs & down(them, x.pos.pieces(us));
+        Bitboard doubled = theirs & up(them, theirs);
+        if (blocked || doubled || (isolated(x.pos, them) & theirs))
+            r |= theirs;
+    }
+    return ret(r, w);
+}
+#undef SPAN
+
 // ---- pieces --------------------------------------------------------------------------------------
 int f_semiopen_files(const EvalContext& x, Color us, Bitboard*) {
     return popcount(~files_with(x.pos.pieces(us, PAWN)) & Rank1BB);
@@ -472,6 +573,23 @@ const std::vector<FeatureInfo> Vocabulary = {
    FeatureType::Count, 0, 8, "Bishops"},
   {"holes", true, f_holes, "squares c-f of the own 3rd-4th rank that no own pawn can guard",
    FeatureType::Count, 0, 8, "PawnStructure"},
+  // colour of the squares (Lexy Ortega)
+  {"colour_weight_edge", true, f_colour_weight_edge, "extra weight (knights, queens, bishops of that colour) on the own colour complex",
+   FeatureType::Count, 0, 4, "Bishops"},
+  {"colour_holes", true, f_colour_holes, "squares of the own colour on the own 5th-7th rank that no enemy pawn can guard",
+   FeatureType::Count, 0, 12, "PawnStructure"},
+  {"colour_advantage", true, f_colour_advantage, "extra weight on the own colour with at least 2 permissive enemy squares (else 0)",
+   FeatureType::Count, 0, 4, "Space"},
+  {"colour_control", true, f_colour_control, "squares of the own colour on the own 5th-7th rank controlled",
+   FeatureType::Count, 0, 12, "Space"},
+  {"pieces_on_colour", true, f_pieces_on_colour, "own minors and queen beyond the 3rd rank on squares of the own colour",
+   FeatureType::Count, 0, 5, "Space"},
+  {"fianchetto", true, f_fianchetto, "fianchettoed bishops (pawn g3/b3, bishop g2/b2)",
+   FeatureType::Count, 0, 2, "Bishops"},
+  {"king_colour_holes", true, f_king_colour_holes, "squares near the king, of a colour without own bishop but with an enemy one, no pawn can guard",
+   FeatureType::Count, 0, 8, "KingSafety"},
+  {"majority_spoiled", true, f_majority_spoiled, "enemy flank majority with a blocked, doubled or isolated pawn (its pawns)",
+   FeatureType::Count, 0, 4, "PawnStructure"},
   // pieces
   {"semiopen_files", true, f_semiopen_files, "files without own pawns",
    FeatureType::Count, 0, 8, "Rooks"},

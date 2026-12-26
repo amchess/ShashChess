@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1700" height="1330" viewBox="0 -40 1700 1330"><defs>
+<svg xmlns="http://www.w3.org/2000/svg" width="1700" height="1330" viewBox="0 -40 1700 1330" xmlns:c2pa="http://c2pa.org/manifest"><defs>
 <marker id="open" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="11" markerHeight="11" orient="auto"><path d="M1,1 L11,6 L1,11" fill="none" stroke="#333" stroke-width="1.4"/></marker>
 <marker id="tri" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="13" markerHeight="13" orient="auto"><path d="M1,1 L13,7 L1,13 Z" fill="#fff" stroke="#333" stroke-width="1.3"/></marker>
 <marker id="dia" viewBox="0 0 18 12" refX="1" refY="6" markerWidth="16" markerHeight="11" orient="auto"><path d="M1,6 L9,1 L17,6 L9,11 Z" fill="#333"/></marker>
@@ -8,11 +8,14 @@
 .at{font:12.5px "DejaVu Sans Mono",Consolas,monospace;fill:#1d2533}
 .lb{font:12px "DejaVu Sans",Arial,sans-serif;fill:#333}
 .rg{font:bold 13px "DejaVu Sans",Arial,sans-serif;fill:#8a6a2a}
+.nw{font:12.5px "DejaVu Sans Mono",Consolas,monospace;fill:#B03A2E}
+.rgn{font:bold 13px "DejaVu Sans",Arial,sans-serif;fill:#B03A2E}
+.lbn{font:bold 12px "DejaVu Sans",Arial,sans-serif;fill:#B03A2E}
 .tt{font:bold 20px "DejaVu Sans",Arial,sans-serif;fill:#1d2533}
-</style><rect x="0" y="-40" width="1700" height="1330" fill="#fff"/><text x="20" y="-12" class="tt">ShashChess – Chess School ontology: class diagram of the metamodel</text><rect x="935" y="735" width="750" height="545" rx="10" fill="#FFFDF6" stroke="#C9A55A" stroke-dasharray="8,5"/>
-<text x="1672" y="757" class="rg" text-anchor="end">DETAILED PART (NNUE + C++, fixed: it recognises the facts)</text>
-<text x="20" y="1282" class="rg">GENERIC PART (data: base ontology + .ont schools, loaded at run time)</text>
-<rect x="500" y="20" width="380" height="183" rx="4" fill="#EEF3FB" stroke="#3A5A8C" stroke-width="1.4"/>
+</style><rect x="0" y="-40" width="1700" height="1330" fill="#fff"/><text x="20" y="-12" class="tt">ShashChess – Chess School ontology: class diagram of the metamodel — proposal: colour dimension and derived facts</text><rect x="935" y="735" width="750" height="545" rx="10" fill="#FFFDF6" stroke="#C9A55A" stroke-dasharray="8,5"/>
+<text x="1672" y="757" class="rgn" text-anchor="end">DETAILED PART (NNUE + C++, fixed: it measures the primitive facts)</text>
+<text x="20" y="1282" class="rgn">GENERIC PART (data: base ontology + .ont schools, loaded at run time: concepts, principles, derived facts)</text>
+<rect x="500" y="20" width="380" height="200" rx="4" fill="#EEF3FB" stroke="#3A5A8C" stroke-width="1.4"/>
 <rect x="500" y="20" width="380" height="44" rx="4" fill="#3A5A8C" />
 <text x="690.0" y="33" class="st">«ontology»</text>
 <text x="690.0" y="54" class="nm">School</text>
@@ -21,9 +24,10 @@
 <text x="508" y="117" class="at">verbalThreshold : int</text>
 <text x="508" y="134" class="at">isBase, evaluated : bool</text>
 <text x="508" y="151" class="at">order : int[*]   {evaluation order}</text>
-<line x1="500" y1="159" x2="880" y2="159" stroke="#3A5A8C" stroke-width="1"/>
-<text x="508" y="176" class="at">find_concept(id), concept_index(id)</text>
-<text x="508" y="193" class="at">principle_index(id), descends(k, a)</text>
+<text x="508" y="168" class="nw">facts : DerivedFact[*]   {defined by the schools}</text>
+<line x1="500" y1="176" x2="880" y2="176" stroke="#3A5A8C" stroke-width="1"/>
+<text x="508" y="193" class="at">find_concept(id), concept_index(id)</text>
+<text x="508" y="210" class="at">principle_index(id), descends(k, a)</text>
 <rect x="20" y="300" width="340" height="195" rx="4" fill="#EEF3FB" stroke="#3A5A8C" stroke-width="1.4"/>
 <rect x="20" y="300" width="340" height="30" rx="4" fill="#3A5A8C" />
 <text x="190.0" y="320" class="nm">Concept</text>
@@ -67,7 +71,7 @@
 <text x="508" y="465" class="at">group : string   {alternatives}</text>
 <text x="508" y="482" class="at">overrides : Principle[*]</text>
 <text x="508" y="499" class="at">requires : (Concept | Principle)[*]</text>
-<text x="508" y="516" class="at">where : Feature [0..1]</text>
+<text x="508" y="516" class="nw">where : (Fact, side, colour) [0..1]</text>
 <text x="508" y="533" class="at">say : string</text>
 <line x1="500" y1="541" x2="880" y2="541" stroke="#3A5A8C" stroke-width="1"/>
 <text x="508" y="558" class="at">compiled: needConcepts, needPrinciples,</text>
@@ -91,28 +95,30 @@
 <text x="1125.0" y="634" class="nm">School::ParamSet</text>
 <text x="968" y="663" class="at">name : Parameter</text>
 <text x="968" y="680" class="at">index, mg, eg : int</text>
-<rect x="500" y="800" width="380" height="158" rx="4" fill="#EEF3FB" stroke="#3A5A8C" stroke-width="1.4"/>
+<rect x="500" y="800" width="380" height="175" rx="4" fill="#EEF3FB" stroke="#3A5A8C" stroke-width="1.4"/>
 <rect x="500" y="800" width="380" height="44" rx="4" fill="#3A5A8C" />
 <text x="690.0" y="813" class="st">«typed expression»</text>
 <text x="690.0" y="834" class="nm">Expr</text>
-<text x="508" y="863" class="at">op : Num | Feature | Neg | Not | + - * / %</text>
-<text x="508" y="880" class="at">     | &lt; &lt;= &gt; &gt;= == != | and or</text>
-<text x="508" y="897" class="at">     | min max abs clamp if</text>
-<text x="508" y="914" class="at">value : int   {constant or feature id}</text>
+<text x="508" y="863" class="nw">op : Num | Feature | Derived | Neg | Not</text>
+<text x="508" y="880" class="at">     | + - * / % | &lt; &lt;= &gt; &gt;= == !=</text>
+<text x="508" y="897" class="at">     | and or | min max abs clamp if</text>
+<text x="508" y="914" class="nw">value : int   {constant, feature or derived-fact id}</text>
 <text x="508" y="931" class="at">side : us | them | white | black</text>
-<text x="508" y="948" class="at">kids : Expr[*]</text>
-<rect x="960" y="790" width="330" height="183" rx="4" fill="#EEF3FB" stroke="#3A5A8C" stroke-width="1.4"/>
+<text x="508" y="948" class="nw">colour : ColourComplex   {default: all}</text>
+<text x="508" y="965" class="at">kids : Expr[*]</text>
+<rect x="960" y="790" width="330" height="200" rx="4" fill="#EEF3FB" stroke="#3A5A8C" stroke-width="1.4"/>
 <rect x="960" y="790" width="330" height="44" rx="4" fill="#3A5A8C" />
 <text x="1125.0" y="803" class="st">«sensor»</text>
 <text x="1125.0" y="824" class="nm">FeatureInfo</text>
 <text x="968" y="853" class="at">name : string   {word of the language}</text>
 <text x="968" y="870" class="at">sided : bool</text>
 <text x="968" y="887" class="at">type : FeatureType</text>
-<text x="968" y="904" class="at">lo, hi : int   {range}</text>
-<text x="968" y="921" class="at">conceptId : Concept   {about}</text>
-<text x="968" y="938" class="at">doc : string</text>
-<line x1="960" y1="946" x2="1290" y2="946" stroke="#3A5A8C" stroke-width="1"/>
-<text x="968" y="963" class="at">fn(EvalContext, Color, squares*) : int</text>
+<text x="968" y="904" class="nw">colourable : bool   {value = |squares|}</text>
+<text x="968" y="921" class="at">lo, hi : int   {range}</text>
+<text x="968" y="938" class="at">conceptId : Concept   {about}</text>
+<text x="968" y="955" class="at">doc : string</text>
+<line x1="960" y1="963" x2="1290" y2="963" stroke="#3A5A8C" stroke-width="1"/>
+<text x="968" y="980" class="at">fn(EvalContext, Color, squares*) : int</text>
 <rect x="960" y="1090" width="330" height="90" rx="4" fill="#F4F1FA" stroke="#6A5A9C" stroke-width="1.4"/>
 <rect x="960" y="1090" width="330" height="44" rx="4" fill="#6A5A9C" />
 <text x="1125.0" y="1103" class="st">«enumeration»</text>
@@ -158,7 +164,7 @@
 <text x="1348" y="603" class="at">Applied  Excepted  Overridden  Blocked</text>
 <path d="M500.0,70.0 L190.0,70.0 L190.0,300.0" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#open)" marker-start="url(#dia)"/>
 <text x="198" y="254" class="lb" text-anchor="start">concepts  1..*</text>
-<path d="M690.0,203.0 L690.0,300.0" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#open)" marker-start="url(#dia)"/>
+<path d="M690.0,220.0 L690.0,300.0" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#open)" marker-start="url(#dia)"/>
 <text x="698" y="256" class="lb" text-anchor="start">principles  0..*</text>
 <path d="M500.0,170.0 L470.0,170.0 L470.0,680.0 L300.0,680.0 L300.0,700.0" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#open)" marker-start="url(#dia)"/>
 <text x="420" y="674" class="lb" text-anchor="middle">relations  0..*</text>
@@ -189,16 +195,16 @@
 <text x="228" y="660" class="lb" text-anchor="start">to  1</text>
 <path d="M190.0,827.0 L190.0,940.0" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#open)"/>
 <text x="198" y="845" class="lb" text-anchor="start">kind</text>
-<path d="M880.0,908.0 L908.0,908.0 L908.0,938.0 L880.0,938.0" fill="none" stroke="#333" stroke-width="1.3" marker-start="url(#dia)"/>
-<text x="914" y="928" class="lb" text-anchor="start">kids</text>
+<path d="M880.0,925.0 L908.0,925.0 L908.0,955.0 L880.0,955.0" fill="none" stroke="#333" stroke-width="1.3" marker-start="url(#dia)"/>
+<text x="914" y="945" class="lb" text-anchor="start">kids</text>
 <path d="M880.0,870.0 L960.0,870.0" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#open)"/>
 <text x="920" y="864" class="lb" text-anchor="middle">refers to</text>
-<path d="M1125.0,973.0 L1125.0,1090.0" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#open)"/>
-<text x="1133" y="991" class="lb" text-anchor="start">type</text>
+<path d="M1125.0,990.0 L1125.0,1090.0" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#open)"/>
+<text x="1133" y="1008" class="lb" text-anchor="start">type</text>
 <path d="M1290.0,860.0 L1340.0,860.0" fill="none" stroke="#333" stroke-width="1.3" stroke-dasharray="6,4" marker-end="url(#open)"/>
 <text x="1315" y="854" class="lb" text-anchor="middle">reads</text>
-<path d="M1020.0,973.0 L1020.0,1250.0 L8.0,1250.0 L8.0,397.5 L20.0,397.5" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#open)"/>
-<text x="520" y="1244" class="lb">about: the concept the fact belongs to  1</text>
+<path d="M1020.0,990.0 L1020.0,1250.0 L8.0,1250.0 L8.0,397.5 L20.0,397.5" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#open)"/>
+<text x="600" y="1244" class="lb">about: the concept the fact belongs to  1</text>
 <path d="M1505.0,110.0 L1505.0,300.0" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#open)" marker-start="url(#dia)"/>
 <text x="1513" y="240" class="lb" text-anchor="start">firings  0..*</text>
 <path d="M1340.0,330.0 L1320.0,330.0 L1320.0,262.0 L820.0,262.0 L820.0,300.0" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#open)"/>
@@ -206,4 +212,32 @@
 <path d="M1340.0,80.0 L1300.0,80.0 L1300.0,240.0 L40.0,240.0 L40.0,300.0" fill="none" stroke="#333" stroke-width="1.3" stroke-dasharray="6,4" marker-end="url(#open)"/>
 <text x="700" y="234" class="lb" text-anchor="middle">holds: state of each concept for each side</text>
 <path d="M1505.0,458.0 L1505.0,540.0" fill="none" stroke="#333" stroke-width="1.3" marker-end="url(#open)"/>
-<text x="1513" y="476" class="lb" text-anchor="start">status</text></svg>
+<text x="1513" y="476" class="lb" text-anchor="start">status</text>
+<rect x="500" y="1010" width="380" height="175" rx="4" fill="#FDF0EE" stroke="#B03A2E" stroke-width="1.4"/>
+<rect x="500" y="1010" width="380" height="44" rx="4" fill="#B03A2E" />
+<text x="690.0" y="1023" class="st">«derived fact (new): defined in a .ont»</text>
+<text x="690.0" y="1044" class="nm">DerivedFact</text>
+<text x="508" y="1073" class="nw">name : string   {word of the language}</text>
+<text x="508" y="1090" class="nw">sided : bool</text>
+<text x="508" y="1107" class="nw">type : FeatureType</text>
+<text x="508" y="1124" class="nw">lo, hi : int   {range}</text>
+<text x="508" y="1141" class="nw">conceptId : Concept   {about}</text>
+<text x="508" y="1158" class="nw">doc : string</text>
+<text x="508" y="1175" class="nw">body : Expr   {us, them = the side}</text>
+<rect x="20" y="1108" width="340" height="107" rx="4" fill="#FDF0EE" stroke="#B03A2E" stroke-width="1.4"/>
+<rect x="20" y="1108" width="340" height="44" rx="4" fill="#B03A2E" />
+<text x="190.0" y="1121" class="st">«enumeration (new)»</text>
+<text x="190.0" y="1142" class="nm">ColourComplex</text>
+<text x="28" y="1171" class="nw">all     the whole board (default)</text>
+<text x="28" y="1188" class="nw">light   the light squares</text>
+<text x="28" y="1205" class="nw">dark    the dark squares</text>
+<path d="M500.0,945.0 L452.0,945.0 L452.0,1148.0 L360.0,1148.0" fill="none" stroke="#B03A2E" stroke-width="1.3" marker-end="url(#open)"/>
+<text x="458" y="1138" class="lb" text-anchor="start">colour</text>
+<path d="M610.0,1010.0 L610.0,975.0" fill="none" stroke="#B03A2E" stroke-width="1.3" marker-end="url(#open)" marker-start="url(#dia)"/>
+<text x="618" y="998" class="lb" text-anchor="start">body  1</text>
+<path d="M800.0,975.0 L800.0,1010.0" fill="none" stroke="#B03A2E" stroke-width="1.3" marker-end="url(#open)"/>
+<text x="808" y="998" class="lb" text-anchor="start">refers to (derived)</text>
+<path d="M880.0,1120.0 L960.0,1120.0" fill="none" stroke="#B03A2E" stroke-width="1.3" marker-end="url(#open)"/>
+<text x="910" y="1114" class="lb" text-anchor="middle">type</text>
+<path d="M560.0,1185.0 L560.0,1250.0" fill="none" stroke="#B03A2E" stroke-width="1.3"/>
+<text x="20" y="10" class="lbn">In red: what changes. Old .ont files stay valid: colour and derived facts are optional.</text><metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTpjYjY4M2Y3Ny1mNmY0LTQ5MjktODUwMS00MjNkNmM2ZWNlNzQAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaKimBmMeMJ27Xtws9Y8IdPUAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDo5MzE0NGZjNy1iNDJmLTRlNDEtYTE3Ni00ZDEwMWZmOWRkMmZscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNo048xjkKN1LnxrF+ChU4+owAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggNsNhW20knV5J+d9+3dD9yMWcT6Av23sudjciTVWXfg6kZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaFq5pWxiIO87B4Dujktbb/gAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIEc2mRg29l36D5VZn2zhFPuoc2E8egXaDo+xwTDrSGL2ZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GU4cZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOmNiNjgzZjc3LWY2ZjQtNDkyOS04NTAxLTQyM2Q2YzZlY2U3NC9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjQxN2Q5NDE1LWNhYjQtNGMyNy05MmZlLWYxZDNkZmNhOWU5YXJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCA2w2FbbSSdXkn5337d0P3IxZxPoC/bey52NyJNVZd+DqJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggEguqtl1AcPj8eHUduyO70ofmKdBjOjCw0ZbRZXv6QpeiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFgg/vnMTfy2v+Hug0B42GtfvH8Nr91uzDhUMUxoW5ADVr90Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQIMYPT444X8sljOUwsPqsY1m11a40HefTv74IEXHSdj5enLaLh1CH5PotXkYHKYDzhIjC7SK6UlvZxuQOnZtBXI=</c2pa:manifest></metadata></svg>

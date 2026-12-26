@@ -98,7 +98,7 @@ concept Imbalance parent Evaluation
 end
 
 #   +- PawnStructure
-# indicators: pawns_both_flanks, total_pawns, closed_center, isolated_pawns, doubled_pawns, pawn_islands, blocked_pawns, central_pawns, pawn_center, pawns_queenside, pawns_kingside, queenside_majority, kingside_majority, holes
+# indicators: pawns_both_flanks, total_pawns, closed_center, isolated_pawns, doubled_pawns, pawn_islands, blocked_pawns, central_pawns, pawn_center, pawns_queenside, pawns_kingside, queenside_majority, kingside_majority, holes, colour_holes, majority_spoiled
 concept PawnStructure parent Evaluation
   name "Pawn structure"
   doc "Isolated, backward, doubled, connected pawns"
@@ -138,7 +138,7 @@ concept Knights parent MinorPieces
 end
 
 #       +- Bishops
-# indicators: opposite_bishops, bishops, bishop_pair, pawns_on_bishop_color, blocked_pawns_on_bishop_color, bishop_outposts, long_diagonal_bishops
+# indicators: opposite_bishops, bishops, bishop_pair, pawns_on_bishop_color, blocked_pawns_on_bishop_color, colour_weight_edge, fianchetto, bishop_outposts, long_diagonal_bishops
 concept Bishops parent MinorPieces
   name "Bishops"
   doc "Bad bishops, long diagonals"
@@ -179,7 +179,7 @@ concept Mobility parent Evaluation
 end
 
 #   +- KingSafety
-# indicators: king_center_distance, king_rank, king_shelter, castled, can_castle, king_ring_attacks, king_ring_attackers
+# indicators: king_colour_holes, king_center_distance, king_rank, king_shelter, castled, can_castle, king_ring_attacks, king_ring_attackers
 concept KingSafety parent Evaluation
   name "King safety"
   doc "Shelter, storm, attackers, safe checks"
@@ -196,7 +196,7 @@ concept Threats parent Evaluation
 end
 
 #   +- Space
-# indicators: center_control, enemy_camp_control, space
+# indicators: colour_advantage, colour_control, pieces_on_colour, center_control, enemy_camp_control, space
 concept Space parent Evaluation
   name "Space"
   doc "Safe squares behind the pawn chain"
@@ -263,6 +263,14 @@ end
 #   pawns_on_bishop_color(side)    count [0..8]          Bishops        pawns on the colour of the only bishop (0 without exactly one bishop)
 #   blocked_pawns_on_bishop_color(side)count [0..8]          Bishops        blocked pawns on the colour of the only bishop
 #   holes(side)                    count [0..8]          PawnStructure  squares c-f of the own 3rd-4th rank that no own pawn can guard
+#   colour_weight_edge(side)       count [0..4]          Bishops        extra weight (knights, queens, bishops of that colour) on the own colour complex
+#   colour_holes(side)             count [0..12]         PawnStructure  squares of the own colour on the own 5th-7th rank that no enemy pawn can guard
+#   colour_advantage(side)         count [0..4]          Space          extra weight on the own colour with at least 2 permissive enemy squares (else 0)
+#   colour_control(side)           count [0..12]         Space          squares of the own colour on the own 5th-7th rank controlled
+#   pieces_on_colour(side)         count [0..5]          Space          own minors and queen beyond the 3rd rank on squares of the own colour
+#   fianchetto(side)               count [0..2]          Bishops        fianchettoed bishops (pawn g3/b3, bishop g2/b2)
+#   king_colour_holes(side)        count [0..8]          KingSafety     squares near the king, of a colour without own bishop but with an enemy one, no pawn can guard
+#   majority_spoiled(side)         count [0..4]          PawnStructure  enemy flank majority with a blocked, doubled or isolated pawn (its pawns)
 #   semiopen_files(side)           count [0..8]          Rooks          files without own pawns
 #   rooks_open_file(side)          count [0..10]         Rooks          rooks on files without pawns
 #   rooks_semiopen_file(side)      count [0..10]         Rooks          rooks on files with enemy pawns only

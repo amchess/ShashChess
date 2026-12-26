@@ -258,7 +258,7 @@ lato), `{where}`, `{scale}`, `{name}`.
 * Funzioni: `min(a,b)`, `max(a,b)`, `abs(a)`, `clamp(x,lo,hi)`, `if(c,a,b)`.
 * `phase` va da 128 (mediogioco pieno) a 0 (finale puro).
 
-Il vocabolario completo (68 feature: materiale, struttura pedonale, pezzi, re, attività,
+Il vocabolario completo (76 feature: materiale, struttura pedonale, pezzi, re, attività, colore,
 minacce) è in fondo a `examples/base.ont` e nel codice `ontology/ont_features.cpp`. Ogni feature ha
 un **tipo** (flag, count, distance, rank, phase, ply, points), un **intervallo** e il **concetto** di
 cui parla (nell'export: `# indicators:` per ogni concetto, `# about:` per ogni principio). Il
