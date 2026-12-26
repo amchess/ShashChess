@@ -229,6 +229,25 @@ std::vector<Tok> lex(const std::string& s, std::string& err) {
     return t;
 }
 
+// The derived facts visible to the expressions being compiled: those of the school being loaded
+// that are already defined (so a fact can never refer to itself or to a later one)
+thread_local const std::vector<DerivedFact>* CompilingFacts = nullptr;
+
+int derived_id(const std::string& name) {
+    if (CompilingFacts)
+        for (size_t i = 0; i < CompilingFacts->size(); ++i)
+            if ((*CompilingFacts)[i].id == name)
+                return int(i);
+    return -1;
+}
+
+bool side_word(const std::string& w, Side& side) {
+    if (w != "us" && w != "them" && w != "white" && w != "black")
+        return false;
+    side = w == "us" ? Side::Us : w == "them" ? Side::Them : w == "white" ? Side::White : Side::Black;
+    return true;
+}
+
 class Parser {
    public:
     Parser(std::vector<Tok> t) :
@@ -243,8 +262,10 @@ class Parser {
     }
     int                      firstFeature = -1;
     Side                     firstSide    = Side::Us;
-    std::vector<int>         used;      // features used
-    std::vector<std::string> warnings;  // type checks: comparisons never or always true
+    Colour                   firstColour  = Colour::All;
+    std::vector<int>         used;       // features used (also through derived facts)
+    std::vector<int>         usedFacts;  // derived facts used
+    std::vector<std::string> warnings;   // type checks: comparisons never or always true
 
    private:
     std::vector<Tok> toks;
@@ -336,21 +357,36 @@ class Parser {
 
     // A feature compared with a constant: the range of its type tells if the comparison can be
     // true at all (e.g. "bishop_pair(us) >= 2", a flag, is never true).
+    static bool ranged(const Expr& x) {
+        return x.op == Expr::Feature
+            || (x.op == Expr::Derived && CompilingFacts && (*CompilingFacts)[x.value].ranged);
+    }
     void check_range(Expr::Op op, const Expr& a, const Expr& b) {
-        const bool left = a.op == Expr::Feature && b.op == Expr::Num;
-        if (!left && !(b.op == Expr::Feature && a.op == Expr::Num))
+        const bool left = ranged(a) && b.op == Expr::Num;
+        if (!left && !(ranged(b) && a.op == Expr::Num))
             return;
-        const Expr&        f  = left ? a : b;
-        const int          k  = left ? b.value : a.value;
-        const FeatureInfo& fi = features()[f.value];
-        int                yes = 0, all = 0;
-        for (int v = fi.lo; v <= fi.hi; ++v, ++all)
+        const Expr& f = left ? a : b;
+        const int   k = left ? b.value : a.value;
+        std::string name;
+        FeatureType type;
+        int         lo, hi;
+        if (f.op == Expr::Feature)
+        {
+            const FeatureInfo& fi = features()[f.value];
+            name = fi.name, type = fi.type, lo = fi.lo, hi = fi.hi;
+        }
+        else
+        {
+            const DerivedFact& df = (*CompilingFacts)[f.value];
+            name = df.id, type = df.type, lo = df.lo, hi = df.hi;
+        }
+        int yes = 0, all = 0;
+        for (int v = lo; v <= hi; ++v, ++all)
             yes += left ? compare(op, v, k) : compare(op, k, v);
         if (yes == 0 || yes == all)
-            warnings.push_back(std::string(fi.name) + " is a " + type_name(fi.type) + " in ["
-                               + std::to_string(fi.lo) + ".." + std::to_string(fi.hi)
-                               + "]: the comparison with " + std::to_string(k) + " is "
-                               + (yes ? "always" : "never") + " true");
+            warnings.push_back(name + " is a " + type_name(type) + " in [" + std::to_string(lo)
+                               + ".." + std::to_string(hi) + "]: the comparison with "
+                               + std::to_string(k) + " is " + (yes ? "always" : "never") + " true");
     }
     std::unique_ptr<Expr> sum() {
         auto a = product();
@@ -438,6 +474,9 @@ class Parser {
         const int id = feature_id(t.text);
         if (id < 0)
         {
+            const int d = derived_id(t.text);
+            if (d >= 0)
+                return derived(t, d);
             if (err.empty())
                 err = "unknown feature '" + t.text + "' (the UCI command 'ontology' lists them)";
             return node(Expr::Num);
@@ -447,23 +486,49 @@ class Parser {
         used.push_back(id);
         if (accept("("))
         {
-            const std::string s = peek().text;
-            if (s == "us" || s == "them" || s == "white" || s == "black")
-            {
+            if (side_word(peek().text, e->side))
                 ++pos;
-                e->side = s == "us"     ? Side::Us
-                        : s == "them"   ? Side::Them
-                        : s == "white"  ? Side::White
-                                        : Side::Black;
-            }
             else if (err.empty())
                 err = "side expected in " + t.text + "(): us, them, white or black";
+            if (accept(","))
+            {
+                const std::string k = peek().text;
+                if (k == "light" || k == "dark" || k == "all")
+                {
+                    ++pos;
+                    e->colour = k == "light" ? Colour::Light : k == "dark" ? Colour::Dark : Colour::All;
+                    if (e->colour != Colour::All && !features()[id].colourable && err.empty())
+                        err = t.text + " is not a count of squares: it takes no colour";
+                }
+                else if (err.empty())
+                    err = "colour expected in " + t.text + "(side, colour): light, dark or all";
+            }
             expect(")");
         }
         if (firstFeature < 0 && features()[id].sided)
         {
             firstFeature = id;
             firstSide    = e->side;
+            firstColour  = e->colour;
+        }
+        return e;
+    }
+    // A derived fact of the school: name or name(side); its value comes from its definition
+    std::unique_ptr<Expr> derived(const Tok& t, int d) {
+        auto e   = node(Expr::Derived);
+        e->value = d;
+        const DerivedFact& f = (*CompilingFacts)[d];
+        used.insert(used.end(), f.used.begin(), f.used.end());
+        usedFacts.push_back(d);
+        if (accept("("))
+        {
+            if (side_word(peek().text, e->side))
+                ++pos;
+            else if (err.empty())
+                err = "side expected in " + t.text + "(): us, them, white or black";
+            if (is(",") && err.empty())
+                err = t.text + " is a derived fact: its colour, if any, is in its definition";
+            expect(")");
         }
         return e;
     }
@@ -472,9 +537,11 @@ class Parser {
 // Compiles an expression; 'info' receives the features it uses, the first sided one (for
 // {where}) and the warnings of the type checks
 struct CompileInfo {
-    int                      first     = -1;
-    Side                     firstSide = Side::Us;
+    int                      first       = -1;
+    Side                     firstSide   = Side::Us;
+    Colour                   firstColour = Colour::All;
     std::vector<int>         used;
+    std::vector<int>         usedFacts;
     std::vector<std::string> warnings;
 };
 
@@ -486,10 +553,12 @@ std::unique_ptr<Expr> compile(const std::string& text, std::string& err, Compile
     auto   e = p.parse(err);
     if (info)
     {
-        info->first     = p.firstFeature;
-        info->firstSide = p.firstSide;
-        info->used      = p.used;
-        info->warnings  = p.warnings;
+        info->first       = p.firstFeature;
+        info->firstSide   = p.firstSide;
+        info->firstColour = p.firstColour;
+        info->used        = p.used;
+        info->usedFacts   = p.usedFacts;
+        info->warnings    = p.warnings;
     }
     return e;
 }
@@ -508,22 +577,39 @@ std::string join(const std::vector<std::string>& v, const char* op) {
 // Evaluation of the principles
 // ================================================================================================
 struct FeatureCache {
-    const EvalContext& ctx;
-    int                value[128][COLOR_NB];
-    bool               done[128][COLOR_NB];
-    explicit FeatureCache(const EvalContext& c) :
-        ctx(c) {
+    const EvalContext&              ctx;
+    const std::vector<DerivedFact>* facts;
+    int                             value[128][COLOR_NB][3];  // [feature][side][Colour]
+    bool                            done[128][COLOR_NB][3];
+    int                             dvalue[MaxDerivedFacts][COLOR_NB];
+    bool                            ddone[MaxDerivedFacts][COLOR_NB];
+    explicit FeatureCache(const EvalContext& c, const std::vector<DerivedFact>* f = nullptr) :
+        ctx(c),
+        facts(f) {
         assert(features().size() <= 128);
         std::memset(done, 0, sizeof(done));
+        std::memset(ddone, 0, sizeof(ddone));
     }
-    int get(int id, Color c) {
-        if (!done[id][c])
+    int get(int id, Color c, Colour k = Colour::All) {
+        const int i = int(k);
+        if (!done[id][c][i])
         {
-            value[id][c] = features()[id].fn(ctx, c, nullptr);
-            done[id][c]  = true;
+            if (k == Colour::All)
+                value[id][c][0] = features()[id].fn(ctx, c, nullptr);
+            else
+            {
+                // a count of squares: its squares of each colour, from one computation
+                Bitboard w      = 0;
+                value[id][c][0] = features()[id].fn(ctx, c, &w);
+                value[id][c][1] = popcount(w & ~DarkSquares);
+                value[id][c][2] = popcount(w & DarkSquares);
+                done[id][c][0] = done[id][c][1] = done[id][c][2] = true;
+            }
+            done[id][c][i] = true;
         }
-        return value[id][c];
+        return value[id][c][i];
     }
+    int derived(int d, Color c);
 };
 
 inline Color resolve(Side s, Color us) {
@@ -537,7 +623,9 @@ int eval(const Expr& e, FeatureCache& fc, Color us) {
     case Expr::Num :
         return e.value;
     case Expr::Feature :
-        return fc.get(e.value, resolve(e.side, us));
+        return fc.get(e.value, resolve(e.side, us), e.colour);
+    case Expr::Derived :
+        return fc.derived(e.value, resolve(e.side, us));
     case Expr::Neg :
         return -k(0);
     case Expr::Not :
@@ -584,6 +672,19 @@ int eval(const Expr& e, FeatureCache& fc, Color us) {
         return k(0) ? k(1) : k(2);
     }
     return 0;
+}
+
+// A derived fact for a side: its value, evaluated once per position and side
+int FeatureCache::derived(int d, Color c) {
+    if (!facts || d < 0 || d >= int(facts->size()) || d >= MaxDerivedFacts)
+        return 0;
+    if (!ddone[d][c])
+    {
+        const DerivedFact& f = (*facts)[d];
+        dvalue[d][c]         = f.body ? eval(*f.body, *this, c) : 0;
+        ddone[d][c]          = true;
+    }
+    return dvalue[d][c];
 }
 
 // ================================================================================================
@@ -799,6 +900,7 @@ struct Loader {
             return info("unable to open " + file), false;
         if (!visiting.insert(path).second)
             return info("'extends' cycle at " + path), false;
+        CompilingFacts = &s.facts;  // the derived facts of this school, as they are defined
 
         std::vector<std::string> lines;
         for (std::string l; std::getline(in, l);)
@@ -822,10 +924,13 @@ struct Loader {
         enum {
             TOP,
             CONCEPT,
-            PRINCIPLE
+            PRINCIPLE,
+            FACT
         } mode = TOP;
-        Concept*                   cur  = nullptr;
-        std::unique_ptr<Principle> pr;
+        Concept*                     cur  = nullptr;
+        std::unique_ptr<Principle>   pr;
+        std::unique_ptr<DerivedFact> df;
+        std::vector<std::pair<int, int>> factConcepts;  // facts of this file: index, line
         std::vector<std::string>   whens;
         int                        blockLine = 0;
         bool                       holdsSeen = false;
@@ -846,10 +951,12 @@ struct Loader {
                 for (const auto& w : ci.warnings)
                     warn(file, blockLine, "principle " + pr->id + ", " + what + ": " + w);
                 pr->used.insert(pr->used.end(), ci.used.begin(), ci.used.end());
+                pr->usedFacts.insert(pr->usedFacts.end(), ci.usedFacts.begin(), ci.usedFacts.end());
                 if (where && pr->whereFeature < 0 && ci.first >= 0)
                 {
                     pr->whereFeature = ci.first;
                     pr->whereSide    = ci.firstSide;
+                    pr->whereColour  = ci.firstColour;
                 }
                 return true;
             };
@@ -875,6 +982,51 @@ struct Loader {
                 *it = std::move(pr);  // a school redefines a principle of its parent
             else
                 s.principles.push_back(std::move(pr));
+        };
+
+        // checks and compiles the derived fact of the block that ends
+        auto finish_fact = [&]() {
+            if (!df)
+                return;
+            std::unique_ptr<DerivedFact> f = std::move(df);
+            const std::string&           id = f->id;
+            static const char* reserved[] = {"min", "max", "abs", "clamp", "if",    "and",
+                                             "or",  "not", "true", "false", "us",   "them",
+                                             "white", "black", "light", "dark", "all"};
+            bool word = !id.empty() && (std::isalpha((unsigned char) id[0]) || id[0] == '_')
+                     && std::all_of(id.begin(), id.end(), [](char c) {
+                            return std::isalnum((unsigned char) c) || c == '_';
+                        });
+            if (!word)
+                return warn(file, blockLine, "fact '" + id + "': a name of letters, digits and '_' is needed");
+            for (const char* r : reserved)
+                if (id == r)
+                    return warn(file, blockLine, "fact '" + id + "': reserved word");
+            if (feature_id(id) >= 0)
+                return warn(file, blockLine,
+                            "fact " + id + ": a feature of the vocabulary has this name; choose another");
+            if (int k = s.fact_index(id); k >= 0)
+                return warn(file, blockLine,
+                            "fact " + id + " is already defined in " + s.facts[k].file
+                              + ": a school extends the facts it inherits, it does not redefine them");
+            if (int(s.facts.size()) >= MaxDerivedFacts)
+                return warn(file, blockLine,
+                            "fact " + id + ": at most " + std::to_string(MaxDerivedFacts)
+                              + " derived facts");
+            if (f->bodyText.empty())
+                return warn(file, blockLine, "fact " + id + " has no 'value'");
+            std::string err;
+            CompileInfo ci;
+            auto        e = compile(f->bodyText, err, &ci);  // sees only the facts defined before
+            if (!e)
+                return warn(file, blockLine, "fact " + id + ", value: " + err);
+            for (const auto& w : ci.warnings)
+                warn(file, blockLine, "fact " + id + ", value: " + w);
+            f->used = ci.used;
+            f->body = std::shared_ptr<const Expr>(std::move(e));
+            f->file = path;
+            factConcepts.emplace_back(int(s.facts.size()), blockLine);  // concept: checked at the end
+            s.facts.push_back(std::move(*f));
         };
 
         // compiles the 'holds' of the concept block that ends
@@ -912,6 +1064,8 @@ struct Loader {
                     finish_principle();
                 else if (mode == CONCEPT)
                     finish_concept();
+                else if (mode == FACT)
+                    finish_fact();
                 mode = TOP;
                 cur  = nullptr;
                 continue;
@@ -958,6 +1112,40 @@ struct Loader {
                 continue;
             }
 
+            if (mode == FACT)
+            {
+                if (key == "name")
+                    df->name = unquote(rest);
+                else if (key == "doc")
+                    df->doc = unquote(rest);
+                else if (key == "concept")
+                    df->conceptId = rest;
+                else if (key == "value")
+                    df->bodyText = rest;
+                else if (key == "type")
+                {
+                    int t = 0;
+                    while (t < 7 && rest != type_name(FeatureType(t)))
+                        ++t;
+                    if (t == 7)
+                        warn(file, ln, "unknown type '" + rest
+                                         + "': flag, count, distance, rank, phase, ply or points");
+                    else
+                        df->type = FeatureType(t);
+                }
+                else if (key == "range")
+                {
+                    std::vector<int> v;
+                    if (!numbers(rest, v) || v.size() != 2 || v[0] > v[1])
+                        warn(file, ln, "range needs 'lo hi'");
+                    else
+                        df->lo = v[0], df->hi = v[1], df->ranged = true;
+                }
+                else
+                    warn(file, ln, "unknown fact attribute '" + key + "'");
+                continue;
+            }
+
             if (mode == PRINCIPLE)
             {
                 if (key == "name")
@@ -970,18 +1158,38 @@ struct Loader {
                     pr->scaleText = rest;
                 else if (key == "where")
                 {
-                    std::string f = rest, sd;
+                    // where <feature>[(side[, colour])]
+                    std::string f = rest, sd, col;
                     size_t      b = f.find('(');
                     if (b != std::string::npos)
                     {
                         sd = trim(f.substr(b + 1, f.find(')') - b - 1));
                         f  = trim(f.substr(0, b));
                     }
+                    if (size_t k = sd.find(','); k != std::string::npos)
+                    {
+                        col = trim(sd.substr(k + 1));
+                        sd  = trim(sd.substr(0, k));
+                    }
                     pr->whereText    = rest;
                     pr->whereFeature = feature_id(f);
                     pr->whereSide    = sd == "them" ? Side::Them : Side::Us;
+                    pr->whereColour  = col == "light" ? Colour::Light
+                                     : col == "dark"  ? Colour::Dark
+                                                      : Colour::All;
                     if (pr->whereFeature < 0)
-                        warn(file, ln, "unknown feature '" + f + "' in where");
+                        warn(file, ln,
+                             s.fact_index(f) >= 0
+                               ? "'" + f + "' is a derived fact: 'where' needs a feature with squares"
+                               : "unknown feature '" + f + "' in where");
+                    else if (!col.empty() && col != "light" && col != "dark" && col != "all")
+                        warn(file, ln, "colour expected in where: light, dark or all");
+                    else if (pr->whereColour != Colour::All
+                             && !features()[pr->whereFeature].colourable)
+                    {
+                        warn(file, ln, f + " is not a count of squares: it takes no colour");
+                        pr->whereColour = Colour::All;
+                    }
                 }
                 else if (key == "score")
                 {
@@ -1117,6 +1325,14 @@ struct Loader {
                 else if (!parent.empty() && parent != cur->parent)
                     warn(file, ln, "concept " + id + " already exists: parent ignored");
             }
+            else if (key == "fact")
+            {
+                mode          = FACT;
+                df            = std::make_unique<DerivedFact>();
+                df->id        = rest;
+                df->name      = rest;
+                blockLine     = ln;
+            }
             else if (key == "principle")
             {
                 mode = PRINCIPLE;
@@ -1134,6 +1350,14 @@ struct Loader {
         }
         if (mode != TOP)
             warn(file, int(lines.size()), "missing 'end'");
+        // the concept of a fact may come later in its file (the export lists the facts first)
+        for (const auto& [k, line] : factConcepts)
+            if (!s.find_concept(s.facts[k].conceptId))
+            {
+                warn(file, line, "fact " + s.facts[k].id + ": unknown concept '"
+                                   + s.facts[k].conceptId + "'");
+                s.facts[k].conceptId = "School";
+            }
         visiting.erase(path);
         return true;
     }
@@ -1236,6 +1460,12 @@ void finalize(School& s) {
         for (int f : p.used)
         {
             int k = s.concept_index(features()[f].conceptId);
+            if (k >= 0 && std::find(p.about.begin(), p.about.end(), k) == p.about.end())
+                p.about.push_back(k);
+        }
+        for (int d : p.usedFacts)
+        {
+            int k = s.concept_index(s.facts[d].conceptId);
             if (k >= 0 && std::find(p.about.begin(), p.about.end(), k) == p.about.end())
                 p.about.push_back(k);
         }
@@ -1437,6 +1667,13 @@ int School::concept_index(const std::string& id) const {
     return -1;
 }
 
+int School::fact_index(const std::string& id) const {
+    for (size_t i = 0; i < facts.size(); ++i)
+        if (facts[i].id == id)
+            return int(i);
+    return -1;
+}
+
 int School::principle_index(const std::string& id) const {
     for (size_t i = 0; i < principles.size(); ++i)
         if (principles[i]->id == id)
@@ -1481,7 +1718,9 @@ void load_school(const std::string& spec) {
     build_base_concepts(*s);
     s->name = "";
     Loader ld{*s, {}, true};
-    if (!ld.load(trim(spec), "", 0))
+    const bool loaded = ld.load(trim(spec), "", 0);
+    CompilingFacts    = nullptr;
+    if (!loaded)
     {
         for (const auto& p : Params)
             p.reset();
@@ -1521,7 +1760,7 @@ void load_school(const std::string& spec) {
 
 void evaluate_principles(const EvalContext& ctx, MgEg out[COLOR_NB], bool log) {
     const School&                    s = active();
-    FeatureCache                     fc(ctx);
+    FeatureCache                     fc(ctx, &s.facts);
     thread_local std::vector<int8_t> holds;  // per concept: -1 not computed yet
     thread_local std::vector<int8_t> fired;  // per principle: applied
     for (Color c : {WHITE, BLACK})
@@ -1580,6 +1819,10 @@ void evaluate_principles(const EvalContext& ctx, MgEg out[COLOR_NB], bool log) {
                 Bitboard w = 0;
                 if (p.whereFeature >= 0)
                     features()[p.whereFeature].fn(ctx, resolve(p.whereSide, c), &w);
+                if (p.whereColour == Colour::Light)
+                    w &= ~DarkSquares;
+                else if (p.whereColour == Colour::Dark)
+                    w &= DarkSquares;
                 traceLog.firings.push_back({&p, c, st, pmg, peg, k, w, by ? *by : std::string()});
             }
         }
@@ -1622,6 +1865,22 @@ void dump(std::ostream& os) {
     for (size_t i = 0; i < s.chain.size(); ++i)
         os << "# layer " << i + 1 << ": " << s.chain[i] << "\n";
     os << "verbal_threshold " << s.verbalThreshold << "\n\n";
+
+    if (!s.facts.empty())
+        os << "# ---- Derived facts (defined by the schools: words usable like the features;\n"
+              "#      listed first because concepts may use them) ----\n";
+    for (const auto& f : s.facts)
+    {
+        os << "fact " << f.id << "\n";
+        if (f.name != f.id)
+            os << "  name " << quote(f.name) << "\n";
+        os << "  concept " << f.conceptId << "\n  type " << type_name(f.type) << "\n";
+        if (f.ranged)
+            os << "  range " << f.lo << " " << f.hi << "\n";
+        if (!f.doc.empty())
+            os << "  doc " << quote(f.doc) << "\n";
+        os << "  value " << f.bodyText << "\nend\n\n";
+    }
 
     // Concepts in tree order, each with its relations, parameters and indicators
     std::function<void(const std::string&, int)> walk = [&](const std::string& id, int depth) {
@@ -1726,13 +1985,16 @@ void dump(std::ostream& os) {
     os << "# ---- Feature vocabulary (words usable in 'holds', 'when', 'except', 'scale', 'where') ----\n"
        << "# side argument: us (default), them, white, black. Operators: + - * / % < <= > >= ==\n"
        << "# != and or not, min(a,b) max(a,b) abs(a) clamp(x,lo,hi) if(c,a,b)\n"
+       << "# colour argument, after the side, for the counts of squares (marked *): light, dark,\n"
+       << "# all, as in holes(them, light). New words: 'fact' blocks (doc/ChessSchoolOntology.md)\n"
        << "#   name                           type [range]          concept        meaning\n";
     for (const auto& f : features())
     {
         std::string range = std::string(type_name(f.type)) + " [" + std::to_string(f.lo) + ".."
                           + std::to_string(f.hi) + "]";
         os << "#   " << std::left << std::setw(31)
-           << (std::string(f.name) + (f.sided ? "(side)" : "")) << std::setw(22) << range
+           << (std::string(f.name) + (f.sided ? "(side)" : "") + (f.colourable ? " *" : ""))
+           << std::setw(22) << range
            << std::setw(15) << f.conceptId << f.doc << "\n";
     }
 }

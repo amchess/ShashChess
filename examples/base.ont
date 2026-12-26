@@ -224,6 +224,8 @@ end
 # ---- Feature vocabulary (words usable in 'holds', 'when', 'except', 'scale', 'where') ----
 # side argument: us (default), them, white, black. Operators: + - * / % < <= > >= ==
 # != and or not, min(a,b) max(a,b) abs(a) clamp(x,lo,hi) if(c,a,b)
+# colour argument, after the side, for the counts of squares (marked *): light, dark,
+# all, as in holes(them, light). New words: 'fact' blocks (doc/ChessSchoolOntology.md)
 #   name                           type [range]          concept        meaning
 #   phase                          phase [0..128]        Evaluation     game phase of the material: 128 full middlegame .. 0 pure endgame
 #   ply                            ply [0..1000]         Evaluation     plies played since the start of the game
@@ -234,71 +236,70 @@ end
 #   total_pieces                   count [0..30]         Material       knights, bishops, rooks and queens on the board
 #   total_pawns                    count [0..16]         PawnStructure  pawns on the board
 #   closed_center                  count [0..2]          PawnStructure  blocked pawn pairs on the d and e files
-#   pawns(side)                    count [0..8]          Material       pawns
-#   knights(side)                  count [0..10]         Knights        knights
-#   bishops(side)                  count [0..10]         Bishops        bishops
-#   rooks(side)                    count [0..10]         Rooks          rooks
-#   queens(side)                   count [0..9]          Queens         queens
-#   minors(side)                   count [0..20]         MinorPieces    knights and bishops
-#   majors(side)                   count [0..19]         MajorPieces    rooks and queens
-#   pieces(side)                   count [0..15]         Material       knights, bishops, rooks and queens
+#   pawns(side) *                  count [0..8]          Material       pawns
+#   knights(side) *                count [0..10]         Knights        knights
+#   bishops(side) *                count [0..10]         Bishops        bishops
+#   rooks(side) *                  count [0..10]         Rooks          rooks
+#   queens(side) *                 count [0..9]          Queens         queens
+#   minors(side) *                 count [0..20]         MinorPieces    knights and bishops
+#   majors(side) *                 count [0..19]         MajorPieces    rooks and queens
+#   pieces(side) *                 count [0..15]         Material       knights, bishops, rooks and queens
 #   material(side)                 points [0..103]       Material       material in points (P1 N3 B3 R5 Q9)
 #   material_diff(side)            points [-103..103]    Material       material(us) - material(them), points
 #   bishop_pair(side)              flag [0..1]           Bishops        1 with bishops on both colours
 #   to_move(side)                  flag [0..1]           Evaluation     1 if the side is to move
-#   isolated_pawns(side)           count [0..8]          PawnStructure  isolated pawns
-#   doubled_pawns(side)            count [0..7]          PawnStructure  pawns with a friendly pawn behind them on the file
+#   isolated_pawns(side) *         count [0..8]          PawnStructure  isolated pawns
+#   doubled_pawns(side) *          count [0..7]          PawnStructure  pawns with a friendly pawn behind them on the file
 #   pawn_islands(side)             count [0..4]          PawnStructure  groups of pawns on adjacent files
-#   passed_pawns(side)             count [0..8]          PassedPawns    passed pawns
-#   advanced_passers(side)         count [0..8]          PassedPawns    passed pawns on the 5th-7th rank
-#   protected_passers(side)        count [0..8]          PassedPawns    passed pawns defended by a pawn
+#   passed_pawns(side) *           count [0..8]          PassedPawns    passed pawns
+#   advanced_passers(side) *       count [0..8]          PassedPawns    passed pawns on the 5th-7th rank
+#   protected_passers(side) *      count [0..8]          PassedPawns    passed pawns defended by a pawn
 #   passer_rank(side)              rank [0..7]           PassedPawns    relative rank (2..7) of the most advanced passer, 0: none
-#   blocked_pawns(side)            count [0..8]          PawnStructure  pawns blocked by any unit
-#   central_pawns(side)            count [0..8]          PawnStructure  pawns on the d and e files
-#   pawn_center(side)              count [0..4]          PawnStructure  pawns on d4 e4 d5 e5
-#   pawns_queenside(side)          count [0..8]          PawnStructure  pawns on the a-d files
-#   pawns_kingside(side)           count [0..8]          PawnStructure  pawns on the e-h files
+#   blocked_pawns(side) *          count [0..8]          PawnStructure  pawns blocked by any unit
+#   central_pawns(side) *          count [0..8]          PawnStructure  pawns on the d and e files
+#   pawn_center(side) *            count [0..4]          PawnStructure  pawns on d4 e4 d5 e5
+#   pawns_queenside(side) *        count [0..8]          PawnStructure  pawns on the a-d files
+#   pawns_kingside(side) *         count [0..8]          PawnStructure  pawns on the e-h files
 #   queenside_majority(side)       flag [0..1]           PawnStructure  1 with more pawns on the a-c files
 #   kingside_majority(side)        flag [0..1]           PawnStructure  1 with more pawns on the f-h files
-#   pawns_on_bishop_color(side)    count [0..8]          Bishops        pawns on the colour of the only bishop (0 without exactly one bishop)
-#   blocked_pawns_on_bishop_color(side)count [0..8]          Bishops        blocked pawns on the colour of the only bishop
-#   holes(side)                    count [0..8]          PawnStructure  squares c-f of the own 3rd-4th rank that no own pawn can guard
+#   pawns_on_bishop_color(side) *  count [0..8]          Bishops        pawns on the colour of the only bishop (0 without exactly one bishop)
+#   blocked_pawns_on_bishop_color(side) *count [0..8]          Bishops        blocked pawns on the colour of the only bishop
+#   holes(side) *                  count [0..8]          PawnStructure  squares c-f of the own 3rd-4th rank that no own pawn can guard
 #   colour_weight_edge(side)       count [0..4]          Bishops        extra weight (knights, queens, bishops of that colour) on the own colour complex
-#   colour_holes(side)             count [0..12]         PawnStructure  squares of the own colour on the own 5th-7th rank that no enemy pawn can guard
+#   colour_holes(side) *           count [0..12]         PawnStructure  squares of the own colour on the own 5th-7th rank that no enemy pawn can guard
 #   colour_advantage(side)         count [0..4]          Space          extra weight on the own colour with at least 2 permissive enemy squares (else 0)
-#   colour_control(side)           count [0..12]         Space          squares of the own colour on the own 5th-7th rank controlled
-#   pieces_on_colour(side)         count [0..5]          Space          own minors and queen beyond the 3rd rank on squares of the own colour
-#   fianchetto(side)               count [0..2]          Bishops        fianchettoed bishops (pawn g3/b3, bishop g2/b2)
-#   king_colour_holes(side)        count [0..8]          KingSafety     squares near the king, of a colour without own bishop but with an enemy one, no pawn can guard
-#   majority_spoiled(side)         count [0..4]          PawnStructure  enemy flank majority with a blocked, doubled or isolated pawn (its pawns)
+#   colour_control(side) *         count [0..12]         Space          squares of the own colour on the own 5th-7th rank controlled
+#   pieces_on_colour(side) *       count [0..5]          Space          own minors and queen beyond the 3rd rank on squares of the own colour
+#   fianchetto(side) *             count [0..2]          Bishops        fianchettoed bishops (pawn g3/b3, bishop g2/b2)
+#   king_colour_holes(side) *      count [0..8]          KingSafety     squares near the king, of a colour without own bishop but with an enemy one, no pawn can guard
+#   majority_spoiled(side) *       count [0..4]          PawnStructure  enemy flank majority with a blocked, doubled or isolated pawn (its pawns)
 #   semiopen_files(side)           count [0..8]          Rooks          files without own pawns
-#   rooks_open_file(side)          count [0..10]         Rooks          rooks on files without pawns
-#   rooks_semiopen_file(side)      count [0..10]         Rooks          rooks on files with enemy pawns only
+#   rooks_open_file(side) *        count [0..10]         Rooks          rooks on files without pawns
+#   rooks_semiopen_file(side) *    count [0..10]         Rooks          rooks on files with enemy pawns only
 #   doubled_rooks(side)            flag [0..1]           Rooks          1 with two rooks defending each other on a file
 #   connected_rooks(side)          flag [0..1]           Rooks          1 with two rooks defending each other
-#   rooks_on_seventh(side)         count [0..10]         Rooks          rooks/queens on the 7th rank, with enemy pawns there or the enemy king on the 8th
-#   knight_outposts(side)          count [0..10]         Knights        knights on outposts (as in the evaluation)
-#   bishop_outposts(side)          count [0..10]         Bishops        bishops on outposts
-#   outpost_squares(side)          count [0..24]         MinorPieces    outpost squares available
-#   central_knights(side)          count [0..10]         Knights        knights on c3-f6
-#   knights_on_rim(side)           count [0..10]         Knights        knights on the a and h files
-#   long_diagonal_bishops(side)    count [0..10]         Bishops        bishops seeing two center squares
-#   undeveloped_minors(side)       count [0..20]         MinorPieces    knights and bishops on the 1st rank
+#   rooks_on_seventh(side) *       count [0..10]         Rooks          rooks/queens on the 7th rank, with enemy pawns there or the enemy king on the 8th
+#   knight_outposts(side) *        count [0..10]         Knights        knights on outposts (as in the evaluation)
+#   bishop_outposts(side) *        count [0..10]         Bishops        bishops on outposts
+#   outpost_squares(side) *        count [0..24]         MinorPieces    outpost squares available
+#   central_knights(side) *        count [0..10]         Knights        knights on c3-f6
+#   knights_on_rim(side) *         count [0..10]         Knights        knights on the a and h files
+#   long_diagonal_bishops(side) *  count [0..10]         Bishops        bishops seeing two center squares
+#   undeveloped_minors(side) *     count [0..20]         MinorPieces    knights and bishops on the 1st rank
 #   queen_out_early(side)          flag [0..1]           Queens         1 with the queen off the 1st rank and two minors still at home
 #   king_center_distance(side)     distance [0..7]       KingSafety     distance of the king from d4-e5
 #   king_rank(side)                rank [1..8]           KingSafety     relative rank (1..8) of the king
-#   king_shelter(side)             count [0..6]          KingSafety     own pawns in front of the king (2 ranks)
+#   king_shelter(side) *           count [0..6]          KingSafety     own pawns in front of the king (2 ranks)
 #   castled(side)                  flag [0..1]           KingSafety     1 with the king on the 1st rank, a-c or g-h files
 #   can_castle(side)               flag [0..1]           KingSafety     1 with castling rights
-#   king_ring_attacks(side)        count [0..24]         KingSafety     squares of the enemy king ring attacked
-#   king_ring_attackers(side)      count [0..15]         KingSafety     pieces attacking the enemy king ring
+#   king_ring_attacks(side) *      count [0..24]         KingSafety     squares of the enemy king ring attacked
+#   king_ring_attackers(side) *    count [0..15]         KingSafety     pieces attacking the enemy king ring
 #   king_passer_distance(side)     distance [0..8]       PassedPawns    distance of the king from the own most advanced passer (8: none)
 #   king_enemy_passer_distance(side)distance [0..8]       PassedPawns    distance of the king from the enemy most advanced passer (8: none)
-#   mobility(side)                 count [0..64]         Mobility       squares controlled in the mobility area
+#   mobility(side) *               count [0..64]         Mobility       squares controlled in the mobility area
 #   center_control(side)           count [0..20]         Space          control of c3-f6, d4-e5 counted twice if doubled
-#   enemy_camp_control(side)       count [0..32]         Space          squares controlled in the enemy half
-#   space(side)                    count [0..12]         Space          safe squares c-f on the own 2nd-4th ranks
-#   attacked_pieces(side)          count [0..15]         Threats        enemy pieces attacked
-#   hanging(side)                  count [0..15]         Threats        enemy units attacked and undefended
-#   pinned(side)                   count [0..15]         Threats        own units pinned or shielding the own king
-
+#   enemy_camp_control(side) *     count [0..32]         Space          squares controlled in the enemy half
+#   space(side) *                  count [0..12]         Space          safe squares c-f on the own 2nd-4th ranks
+#   attacked_pieces(side) *        count [0..15]         Threats        enemy pieces attacked
+#   hanging(side) *                count [0..15]         Threats        enemy units attacked and undefended
+#   pinned(side) *                 count [0..15]         Threats        own units pinned or shielding the own king

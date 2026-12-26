@@ -146,6 +146,7 @@ struct FeatureInfo {
     FeatureType type;
     int         lo, hi;     // range of values
     const char* conceptId;  // the base concept the fact is about
+    bool        colourable = false;  // a count of squares: it takes a colour (holes(them, light))
 };
 
 const std::vector<FeatureInfo>& features();
@@ -161,10 +162,19 @@ enum class Side : uint8_t {
     Black
 };
 
+// The colour complex a count of squares is restricted to: holes(them, light) counts only the
+// light squares of holes(them). All: the whole board (default).
+enum class Colour : uint8_t {
+    All,
+    Light,
+    Dark
+};
+
 struct Expr {
     enum Op : uint8_t {
         Num,
         Feature,
+        Derived,  // a derived fact of the school (DerivedFact)
         Neg,
         Not,
         Add,
@@ -187,8 +197,9 @@ struct Expr {
         If
     };
     Op                                 op    = Num;
-    int                                value = 0;  // Num: constant; Feature: feature id
-    Side                               side  = Side::Us;
+    int    value  = 0;  // Num: constant; Feature: feature id; Derived: index in School::facts
+    Side   side   = Side::Us;
+    Colour colour = Colour::All;  // Feature only: the colour complex it is restricted to
     std::vector<std::unique_ptr<Expr>> kids;
 };
 
@@ -242,6 +253,7 @@ struct Principle {
     std::unique_ptr<Expr>       scale;       // nullptr: 1
     int                         whereFeature = -1;  // feature whose squares fill {where}
     Side                        whereSide    = Side::Us;
+    Colour                      whereColour  = Colour::All;
     int                         mg = 0, eg = 0;  // internal units
     int                         priority = 0;    // within its group / against equal overrides
     std::string                 group;           // alternatives: the strongest applicable wins
@@ -252,6 +264,7 @@ struct Principle {
     std::string                 source;  // game, book, chapter it was extracted from
     std::string                 file;    // school file that defined it
     std::vector<int>            used;    // features used (when, except, scale)
+    std::vector<int>            usedFacts;  // derived facts used (indices in School::facts)
 
     // Compiled by the school (finalize): indices in School::concepts / School::principles
     int              wmg = 100, weg = 100;  // weight of its concept path, percent
@@ -264,6 +277,27 @@ struct Principle {
 // ------------------------------------------------------------------------------------------------
 // School: a whole ontology
 // ------------------------------------------------------------------------------------------------
+// ------------------------------------------------------------------------------------------------
+// DerivedFact: a word of the language defined by a school as an expression of other facts. It is
+// evaluated for a side: 'us' and 'them' in its value are relative to that side. A school can only
+// add derived facts: it cannot redefine a feature of the vocabulary or a fact it inherits.
+// ------------------------------------------------------------------------------------------------
+constexpr int MaxDerivedFacts = 64;
+
+struct DerivedFact {
+    std::string                 id;         // the word: "weight_light"
+    std::string                 name;       // human name
+    std::string                 doc;
+    std::string                 conceptId = "School";  // the concept it is about
+    FeatureType                 type      = FeatureType::Count;
+    int                         lo = 0, hi = 0;  // range, when declared ('range lo hi')
+    bool                        ranged = false;
+    std::string                 bodyText;  // the 'value' expression, as written
+    std::shared_ptr<const Expr> body;
+    std::vector<int>            used;  // features of the vocabulary it uses, directly or not
+    std::string                 file;  // school file that defined it
+};
+
 struct School {
     std::string                             name = "Base";
     std::string                             author;
@@ -273,6 +307,7 @@ struct School {
     std::vector<Relation>                   relations;  // all but is_a (the 'parent' field)
     std::vector<std::unique_ptr<Principle>> principles;
     std::vector<int>                        order;  // evaluation order of the principles
+    std::vector<DerivedFact>                facts;  // derived facts, in definition order
     int                                     verbalThreshold = 15;  // cp, verbal form
     bool                                    isBase          = true;
     bool                                    evaluated       = false;  // has principles
@@ -287,6 +322,7 @@ struct School {
     Concept*       find_concept(const std::string& id);
     int            concept_index(const std::string& id) const;    // -1 if unknown
     int            principle_index(const std::string& id) const;  // -1 if unknown
+    int            fact_index(const std::string& id) const;       // -1 if unknown
     bool           descends(int conceptIndex, int ancestor) const;     // is_a*, reflexive
 };
 

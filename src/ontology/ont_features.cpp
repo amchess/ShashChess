@@ -657,7 +657,30 @@ const std::vector<FeatureInfo> Vocabulary = {
 
 }  // namespace
 
-const std::vector<FeatureInfo>& features() { return Vocabulary; }
+// The counts of squares: the value is the number of squares the feature marks, so it can be
+// restricted to a colour complex (holes(them, light))
+const char* const Colourable[] = {
+  "pawns", "knights", "bishops", "rooks", "queens", "minors", "majors", "pieces", "isolated_pawns",
+  "doubled_pawns", "passed_pawns", "advanced_passers", "protected_passers", "blocked_pawns",
+  "central_pawns", "pawn_center", "pawns_queenside", "pawns_kingside", "pawns_on_bishop_color",
+  "blocked_pawns_on_bishop_color", "holes", "colour_holes", "colour_control", "pieces_on_colour",
+  "fianchetto", "king_colour_holes", "majority_spoiled", "rooks_open_file", "rooks_semiopen_file",
+  "rooks_on_seventh", "knight_outposts", "bishop_outposts", "outpost_squares", "central_knights",
+  "knights_on_rim", "long_diagonal_bishops", "undeveloped_minors", "king_shelter",
+  "king_ring_attacks", "king_ring_attackers", "mobility", "enemy_camp_control", "space",
+  "attacked_pieces", "hanging", "pinned"};
+
+const std::vector<FeatureInfo>& features() {
+    static const std::vector<FeatureInfo> v = [] {
+        std::vector<FeatureInfo> r = Vocabulary;
+        for (auto& f : r)
+            for (const char* n : Colourable)
+                if (std::string(f.name) == n)
+                    f.colourable = true;
+        return r;
+    }();
+    return v;
+}
 
 const char* type_name(FeatureType t) {
     static const char* names[] = {"flag", "count", "distance", "rank", "phase", "ply", "points"};

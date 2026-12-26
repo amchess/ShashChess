@@ -61,8 +61,10 @@ non è una sottoclasse C++ ma un oggetto, e una scuola si aggiunge senza ricompi
 | **Relation** | Legame orientato e tipizzato tra due concetti (`RelationKind`): `is_a` (tassonomia, è il `parent`), `part_of` (composizione), `requires` (precondizione), `favours`, `opposes`, oppure una relazione con nome libero. |
 | **Parameter** | Una costante della parte dettagliata posseduta da un concetto, legata direttamente alla variabile C++. `School::ParamSet` registra i valori impostati da una scuola. |
 | **Principle** | Regola di produzione *defeasible* (rivedibile): `when` → punteggio × `scale` e frase, con eccezione (`except`), precondizioni (`requires`), relazioni tra principi (`overrides`, `group` + `priority`). |
-| **Expr** | Le espressioni (condizioni, scale): un piccolo linguaggio tipizzato. |
-| **FeatureInfo** | Un fatto della posizione (sensore): nome, tipo (`FeatureType`), intervallo di valori, concetto di cui parla, funzione C++ che lo calcola da `EvalContext`. È l'unico ponte tra parte generica e parte dettagliata. |
+| **Expr** | Le espressioni (condizioni, scale): un piccolo linguaggio tipizzato. Un riferimento a un fatto porta il **lato** (`us`, `them`, `white`, `black`) e, per i conteggi di case, il **colore** (`ColourComplex`: `all`, `light`, `dark`). |
+| **DerivedFact** | Un **fatto derivato**: una parola nuova definita da una scuola (blocco `fact`) come espressione di altri fatti, valutata per un lato. Sta nella parte generica: si aggiunge senza ricompilare. |
+| **ColourComplex** | Il complesso di colore a cui si restringe un conteggio di case: `holes(them, light)` conta solo le case chiare di `holes(them)`. |
+| **FeatureInfo** | Un fatto della posizione (sensore): nome, tipo (`FeatureType`), intervallo di valori, concetto di cui parla, funzione C++ che lo calcola da `EvalContext`, e se è un conteggio di case (`colourable`: il valore è il numero di case che segna) accetta il colore. È l'unico ponte tra parte generica e parte dettagliata: i fatti derivati si costruiscono sopra di esso. |
 | **Firing** / **TraceLog** | L'esito di ogni principio in una posizione (applicato, eccezione, scavalcato, bloccato) e lo stato dei concetti per lato: la materia della verbalizzazione. |
 
 ### Una scuola estende, non sovrascrive
@@ -73,9 +75,9 @@ modificato: tornando a `base` i parametri riprendono i valori originali.
 
 | Una scuola può | Una scuola non può |
 |---|---|
-| aggiungere concetti, relazioni, principi | togliere concetti della base |
+| aggiungere concetti, relazioni, principi, fatti derivati | togliere concetti della base |
 | specializzare pesi, valori dei parametri, forme verbali dei concetti base | togliere relazioni della base (`unrelate` è rifiutato) |
-| togliere o ridefinire ciò che ha aggiunto lei o una scuola da cui deriva (`disable`, `unrelate`, stesso id) | cambiare la tassonomia (`parent`) dei concetti base |
+| togliere o ridefinire ciò che ha aggiunto lei o una scuola da cui deriva (`disable`, `unrelate`, stesso id), salvo i fatti derivati | cambiare la tassonomia (`parent`) dei concetti base |
 
 Al caricamento un `info string` riassume: concetti, relazioni e parametri della base conservati;
 concetti, relazioni e principi aggiunti; pesi, parametri e forme verbali specializzati.
@@ -199,7 +201,8 @@ principle CAPA-004
   when    rooks_on_seventh(us) >= 1      # condizione; più righe 'when' = AND
   scale   rooks_on_seventh(us)           # moltiplicatore intero (facoltativo, default 1)
   score   20cp 35cp                      # mg eg in cp (portabile), o in unità interne senza 'cp'
-  where   rooks_on_seventh(us)           # case per {where} (default: prima feature usata)
+  where   rooks_on_seventh(us)           # case per {where} (default: prima feature usata);
+                                         # anche con il colore: holes(them, light)
   say     "{Side} controls the seventh rank ({where})."
   source  "Capablanca - Tartakower, New York 1924"
 end
@@ -249,8 +252,40 @@ lato), `{where}`, `{scale}`, `{name}`.
 `score` con suffisso `cp`: conversione nella scala della trace per un materiale tipico (58 punti);
 è approssimata perché la normalizzazione dei cp dipende dal materiale sulla scacchiera.
 
+### Fatti derivati
+Una scuola può definire **parole nuove** del linguaggio, come espressioni dei fatti esistenti:
+```
+fact weight_light
+  name    "Weight on the light squares"
+  concept Bishops                        # concetto di cui parla (default School)
+  type    count                          # flag, count, distance, rank, phase, ply, points
+  range   0 12                           # facoltativo: abilita il controllo dei confronti
+  doc     "knights and queens act on both colours, bishops only on their own"
+  value   knights(us) + queens(us) + bishops(us, light)
+end
+fact own_holes
+  value   if(weight_light(us) - weight_light(them) > 0, holes(them, light), holes(them, dark))
+end
+```
+Un fatto derivato si usa come una feature: `weight_light(us)`, `own_holes(them)`. È valutato per
+un lato: nel suo `value`, `us` e `them` sono relativi a quel lato. Regole:
+* può usare le feature del vocabolario e i fatti derivati **definiti prima** (nello stesso file o
+  negli strati ereditati): niente cicli;
+* il nome non può essere quello di una feature del vocabolario, di una funzione o di una parola
+  riservata;
+* una scuola **non ridefinisce** un fatto che eredita: ne definisce uno con un altro nome (i
+  principi ereditati continuano a significare ciò che significavano);
+* il colore sta dentro la definizione (`bishops(us, light)`), non nel riferimento;
+* `where` vuole una feature con case: un fatto derivato non ha case da mostrare;
+* al massimo 64 fatti derivati per scuola; l'export (`ontology`) li riporta prima dei concetti,
+  perché un concetto può usarli nel suo `holds`: per questo il `concept` di un fatto può essere
+  definito anche più avanti nello stesso file.
+
 ### Espressioni
 * Numeri interi, `true`, `false`.
+* Colore: i conteggi di case (segnati con `*` nell'export del vocabolario) accettano dopo il lato
+  un colore, `light`, `dark` o `all`: `holes(them, light)`, `bishops(us, dark)`; anche in `where`.
+* Fatti derivati: `nome(lato)` come le feature (vedi sopra).
 * Feature: `nome(lato)` con lato `us` (default), `them`, `white`, `black`; le feature globali non
   hanno argomento (`phase`, `open_files`, …).
 * Operatori: `+ - * / %`, `< <= > >= == !=` (anche `=`), `and or not` (anche `&& || !`),
@@ -260,7 +295,8 @@ lato), `{where}`, `{scale}`, `{name}`.
 
 Il vocabolario completo (76 feature: materiale, struttura pedonale, pezzi, re, attività, colore,
 minacce) è in fondo a `examples/base.ont` e nel codice `ontology/ont_features.cpp`. Ogni feature ha
-un **tipo** (flag, count, distance, rank, phase, ply, points), un **intervallo** e il **concetto** di
+un **tipo** (flag, count, distance, rank, phase, ply, points), un **intervallo**, l'indicazione se è un
+conteggio di case (e quindi accetta il colore) e il **concetto** di
 cui parla (nell'export: `# indicators:` per ogni concetto, `# about:` per ogni principio). Il
 confronto di una feature con una costante viene controllato sul suo intervallo: per esempio
 `bishop_pair(us) >= 2` (un flag) produce l'avviso *never true*.
