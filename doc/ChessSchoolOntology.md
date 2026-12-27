@@ -127,7 +127,9 @@ verbal_threshold 15              # cp minimi perché un concetto base venga verb
 ```
 `extends` crea la catena di ereditarietà (`base < scuola cubana < Capablanca < Capablanca 1921`):
 il genitore viene applicato per primo, il figlio dichiara solo le differenze. Cicli e catene oltre
-16 livelli sono rifiutati.
+16 livelli sono rifiutati. Il file genitore si cerca prima nella cartella del file che lo estende,
+poi come è scritto (relativo alla cartella corrente): un file con lo stesso nome altrove non prende
+mai il suo posto. Se non si trova, il messaggio dice dove è stato cercato.
 
 ### Pesi dei concetti
 ```
@@ -293,7 +295,7 @@ un lato: nel suo `value`, `us` e `them` sono relativi a quel lato. Regole:
 * Funzioni: `min(a,b)`, `max(a,b)`, `abs(a)`, `clamp(x,lo,hi)`, `if(c,a,b)`.
 * `phase` va da 128 (mediogioco pieno) a 0 (finale puro).
 
-Il vocabolario completo (76 feature: materiale, struttura pedonale, pezzi, re, attività, colore,
+Il vocabolario completo (77 feature: materiale, struttura pedonale, pezzi, re, attività, colore,
 minacce) è in fondo a `examples/base.ont` e nel codice `ontology/ont_features.cpp`. Ogni feature ha
 un **tipo** (flag, count, distance, rank, phase, ply, points), un **intervallo**, l'indicazione se è un
 conteggio di case (e quindi accetta il colore) e il **concetto** di

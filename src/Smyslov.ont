@@ -1,0 +1,324 @@
+# =================================================================================================
+# META-CUBAN SCHOOL - layer 3/4: Smyslov (1940-2001)
+#
+# Rubinstein refined by Smyslov: harmony of the pieces, king safety, technique without risk.
+# Extracted from the master's games (meta-Cuban database: Capablanca, Rubinstein, Smyslov, Karpov)
+# by a choice model: for each quiescent position with the master to move, every legal move is
+# played and resolved (quiescence search on Alexander's classical evaluation); the principles are
+# the conditions that make the master prefer a move AT EQUAL ENGINE EVALUATION, with their value in
+# cp (robust z >= 3.25, clustered by game). The layers are cumulative: this one is estimated on the
+# games of Capablanca, Rubinstein, Smyslov. Method and validation: Meta-Cuban school - principles (document).
+#
+# Hold-out games (never seen by the model), all legal moves: the engine alone matches the master's
+# move 24.3% of the time, with this school 25.3%; log-likelihood -2.709 -> -2.630.
+# =================================================================================================
+
+school      "Meta-Cuban: Smyslov"
+extends     "Rubinstein.ont"
+author      "Data-driven extraction from the meta-Cuban database (3271 games, 26622 decisions)"
+description "Rubinstein refined by Smyslov: harmony of the pieces, king safety, technique without risk."
+
+# Relations found in the data: a context amplifies or dampens a chess concept
+relation Opening amplifies MinorPieces
+
+# -------------------------------------------------------------------------------------------------
+# Inherited principles re-estimated on this corpus (same id: the new value replaces the old)
+# -------------------------------------------------------------------------------------------------
+
+# was 16cp 15cp
+principle CAPA-002
+  name     "Rank of the king (1 = back rank), per unit, without queens (bonus)"
+  concept  KingSafety
+  requires Queenless
+  scale    king_rank(us)
+  score    12cp 10cp
+  say      "{Side}: the rank of the king (1 = back rank) ({scale}) without queens ({value} cp)."
+  source   "Smyslov layer, choice model: z=7.8"
+end
+
+# was 22cp 20cp
+principle CAPA-003
+  name     "Pawn shelter of the king: more than the opponent, in the opening (bonus)"
+  concept  KingSafety
+  when     king_shelter(us) > king_shelter(them)
+  requires Opening
+  score    12cp 11cp
+  say      "{Side} has more the pawn shelter of the king than {Them} in the opening ({value} cp)."
+  source   "Smyslov layer, choice model: z=3.6"
+end
+
+# was 13cp 12cp
+principle CAPA-011
+  name     "Pawn shelter of the king at least 3, in the middlegame with queens (bonus)"
+  concept  KingSafety
+  when     king_shelter(us) >= 3
+  requires Middlegame
+  score    18cp 16cp
+  say      "{Side}: the pawn shelter of the king at least 3 in the middlegame with queens ({value} cp)."
+  source   "Smyslov layer, choice model: z=8.3"
+end
+
+# was -27cp -25cp
+principle RUBI-002
+  name     "Rooks on open files: more than the opponent, in rook endgames (malus)"
+  concept  Rooks
+  when     rooks_open_file(us) > rooks_open_file(them)
+  requires RookEndgame
+  score    -20cp -18cp
+  say      "{Side} has more rooks on open files than {Them}, which here is no asset in rook endgames ({value} cp)."
+  source   "Smyslov layer, choice model: z=-8.0"
+end
+
+# was 34cp 31cp
+principle RUBI-005
+  name     "Advanced passed pawns, per unit, in open positions (bonus)"
+  concept  PassedPawns
+  requires OpenPosition
+  scale    advanced_passers(us)
+  score    25cp 22cp
+  say      "{Side}: advanced passed pawns ({scale}) in open positions ({value} cp)."
+  source   "Smyslov layer, choice model: z=7.5"
+end
+
+# -------------------------------------------------------------------------------------------------
+# Principles introduced by Smyslov
+# -------------------------------------------------------------------------------------------------
+
+principle SMYS-001
+  name     "Attacks on the enemy king ring, per unit, with even material (malus)"
+  concept  KingSafety
+  requires MaterialEven
+  scale    king_ring_attacks(us)
+  score    -3cp -3cp
+  say      "{Side}: attacks on the enemy king ring ({scale}) with even material ({value} cp)."
+  source   "Smyslov layer, choice model: z=-7.2"
+end
+
+principle SMYS-002
+  name     "Early queen sortie, in the opening (malus)"
+  concept  Queens
+  when     queen_out_early(us)
+  requires Opening
+  score    -24cp -22cp
+  say      "{Side} suffers an early queen sortie in the opening ({value} cp)."
+  source   "Smyslov layer, choice model: z=-5.1"
+end
+
+principle SMYS-003
+  name     "Holes in the own camp, per unit, in the middlegame with queens (bonus)"
+  concept  PawnStructure
+  requires Middlegame
+  scale    holes(us)
+  score    4cp 4cp
+  say      "{Side}: holes in the own camp ({scale}) in the middlegame with queens ({value} cp)."
+  source   "Smyslov layer, choice model: z=4.2"
+end
+
+principle SMYS-004
+  name     "Available outpost squares, per unit, in the opening (bonus)"
+  concept  MinorPieces
+  requires Opening
+  scale    outpost_squares(us)
+  score    8cp 8cp
+  say      "{Side}: available outpost squares ({scale}) in the opening ({value} cp)."
+  source   "Smyslov layer, choice model: z=6.6"
+end
+
+principle SMYS-005
+  name     "Holes in the own camp: more than the opponent, in the opening (bonus)"
+  concept  PawnStructure
+  when     holes(us) > holes(them)
+  requires Opening
+  score    14cp 12cp
+  say      "{Side} has more holes in the own camp than {Them} in the opening ({value} cp)."
+  source   "Smyslov layer, choice model: z=6.2"
+end
+
+principle SMYS-006
+  name     "Control of the enemy camp, per unit, in the opening (malus)"
+  concept  Space
+  requires Opening
+  scale    enemy_camp_control(us)
+  score    -2cp -2cp
+  say      "{Side}: control of the enemy camp ({scale}) in the opening ({value} cp)."
+  source   "Smyslov layer, choice model: z=-5.4"
+end
+
+principle SMYS-007
+  name     "Rooks on the seventh rank, per unit (bonus)"
+  concept  Rooks
+  scale    rooks_on_seventh(us)
+  score    12cp 11cp
+  say      "{Side}: rooks on the seventh rank ({scale}) ({value} cp)."
+  source   "Smyslov layer, choice model: z=4.7"
+end
+
+principle SMYS-008
+  name     "Right to castle, with even material (bonus)"
+  concept  KingSafety
+  when     can_castle(us)
+  requires MaterialEven
+  score    52cp 47cp
+  say      "{Side} has the right to castle with even material ({value} cp)."
+  source   "Smyslov layer, choice model: z=8.3"
+end
+
+principle SMYS-009
+  name     "Space: more than the opponent, in open positions (malus)"
+  concept  Space
+  when     space(us) > space(them)
+  requires OpenPosition
+  score    -8cp -7cp
+  say      "{Side} has more space than {Them}, which here is no asset in open positions ({value} cp)."
+  source   "Smyslov layer, choice model: z=-4.0"
+end
+
+principle SMYS-010
+  name     "Castled king, in the middlegame with queens (bonus)"
+  concept  KingSafety
+  when     castled(us)
+  requires Middlegame
+  score    48cp 44cp
+  say      "{Side} has a castled king in the middlegame with queens ({value} cp)."
+  source   "Smyslov layer, choice model: z=7.8"
+end
+
+principle SMYS-011
+  name     "Rank of the king (1 = back rank) at least 2, in the middlegame with queens (bonus)"
+  concept  KingSafety
+  when     king_rank(us) >= 2
+  requires Middlegame
+  score    45cp 41cp
+  say      "{Side}: the rank of the king (1 = back rank) at least 2 in the middlegame with queens ({value} cp)."
+  source   "Smyslov layer, choice model: z=7.0"
+end
+
+principle SMYS-012
+  name     "Right to castle: more than the opponent, without queens (malus)"
+  concept  KingSafety
+  when     can_castle(us) > can_castle(them)
+  requires Queenless
+  score    -35cp -31cp
+  say      "{Side} has more the right to castle than {Them}, which here is no asset without queens ({value} cp)."
+  source   "Smyslov layer, choice model: z=-3.9"
+end
+
+principle SMYS-013
+  name     "Centralised knights, per unit, in the opening (bonus)"
+  concept  Knights
+  requires Opening
+  scale    central_knights(us)
+  score    8cp 7cp
+  say      "{Side}: centralised knights ({scale}) in the opening ({value} cp)."
+  source   "Smyslov layer, choice model: z=4.1"
+end
+
+principle SMYS-014
+  name     "Pawns on the colour of the own bishop at least 3, in the middlegame with queens (malus)"
+  concept  Bishops
+  when     pawns_on_bishop_color(us) >= 3
+  requires Middlegame
+  score    -8cp -7cp
+  say      "{Side}: pawns on the colour of the own bishop at least 3, a liability in the middlegame with queens ({value} cp)."
+  source   "Smyslov layer, choice model: z=-3.9"
+end
+
+principle SMYS-015
+  name     "Rank of the king (1 = back rank) at least 4, in rook endgames (malus)"
+  concept  KingSafety
+  when     king_rank(us) >= 4
+  requires RookEndgame
+  score    -15cp -13cp
+  say      "{Side}: the rank of the king (1 = back rank) at least 4, a liability in rook endgames ({value} cp)."
+  source   "Smyslov layer, choice model: z=-3.3"
+end
+
+principle SMYS-016
+  name     "Control of the enemy camp, per unit, with a closed centre (bonus)"
+  concept  Space
+  requires ClosedCenter
+  scale    enemy_camp_control(us)
+  score    2cp 1cp
+  say      "{Side}: control of the enemy camp ({scale}) with a closed centre ({value} cp)."
+  source   "Smyslov layer, choice model: z=4.3"
+end
+
+principle SMYS-017
+  name     "Control of the centre at least 15, with a closed centre (malus)"
+  concept  Space
+  when     center_control(us) >= 15
+  requires ClosedCenter
+  score    -7cp -6cp
+  say      "{Side}: control of the centre at least 15, a liability with a closed centre ({value} cp)."
+  source   "Smyslov layer, choice model: z=-3.6"
+end
+
+principle SMYS-018
+  name     "Connected rooks: more than the opponent, in the opening (bonus)"
+  concept  Rooks
+  when     connected_rooks(us) > connected_rooks(them)
+  requires Opening
+  score    10cp 9cp
+  say      "{Side} has more connected rooks than {Them} in the opening ({value} cp)."
+  source   "Smyslov layer, choice model: z=3.4"
+end
+
+principle SMYS-019
+  name     "Protected passed pawns at least 1, in the endgame (bonus)"
+  concept  PassedPawns
+  when     protected_passers(us) >= 1
+  requires Endgame
+  score    16cp 14cp
+  say      "{Side}: protected passed pawns at least 1 in the endgame ({value} cp)."
+  source   "Smyslov layer, choice model: z=3.4"
+end
+
+principle SMYS-020
+  name     "Rooks: more than the opponent, when ahead in material (bonus)"
+  concept  Rooks
+  when     rooks(us) > rooks(them)
+  requires MaterialAhead
+  score    46cp 42cp
+  say      "{Side} has more rooks than {Them} when ahead in material ({value} cp)."
+  source   "Smyslov layer, choice model: z=5.0"
+end
+
+principle SMYS-021
+  name     "Queens, per unit, when behind in material (bonus)"
+  concept  Queens
+  requires MaterialBehind
+  scale    queens(us)
+  score    38cp 35cp
+  say      "{Side}: queens ({scale}) when behind in material ({value} cp)."
+  source   "Smyslov layer, choice model: z=6.5"
+end
+
+principle SMYS-022
+  name     "Pawns at least 7, when behind in material (malus)"
+  concept  Material
+  when     pawns(us) >= 7
+  requires MaterialBehind
+  score    -38cp -35cp
+  say      "{Side}: pawns at least 7, a liability when behind in material ({value} cp)."
+  source   "Smyslov layer, choice model: z=-3.3"
+end
+
+principle SMYS-023
+  name     "Attacks on the enemy king ring, per unit, in rook endgames (bonus)"
+  concept  KingSafety
+  requires RookEndgame
+  scale    king_ring_attacks(us)
+  score    3cp 2cp
+  say      "{Side}: attacks on the enemy king ring ({scale}) in rook endgames ({value} cp)."
+  source   "Smyslov layer, choice model: z=3.3"
+end
+
+principle SMYS-024
+  name     "Bishops on the long diagonals, per unit, in the opening (bonus)"
+  concept  Bishops
+  requires Opening
+  scale    long_diagonal_bishops(us)
+  score    10cp 10cp
+  say      "{Side}: bishops on the long diagonals ({scale}) in the opening ({value} cp)."
+  source   "Smyslov layer, choice model: z=3.5"
+end

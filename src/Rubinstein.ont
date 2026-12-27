@@ -1,0 +1,170 @@
+# =================================================================================================
+# META-CUBAN SCHOOL - layer 2/4: Rubinstein (1907-1930)
+#
+# Capablanca refined by Rubinstein: rook activity and the endgame as the goal of every plan.
+# Extracted from the master's games (meta-Cuban database: Capablanca, Rubinstein, Smyslov, Karpov)
+# by a choice model: for each quiescent position with the master to move, every legal move is
+# played and resolved (quiescence search on Alexander's classical evaluation); the principles are
+# the conditions that make the master prefer a move AT EQUAL ENGINE EVALUATION, with their value in
+# cp (robust z >= 4.0, clustered by game). The layers are cumulative: this one is estimated on the
+# games of Capablanca, Rubinstein. Method and validation: Meta-Cuban school - principles (document).
+#
+# Hold-out games (never seen by the model), all legal moves: the engine alone matches the master's
+# move 24.6% of the time, with this school 26.2%; log-likelihood -2.719 -> -2.650.
+# =================================================================================================
+
+school      "Meta-Cuban: Rubinstein"
+extends     "Capablanca.ont"
+author      "Data-driven extraction from the meta-Cuban database (1089 games, 9357 decisions)"
+description "Capablanca refined by Rubinstein: rook activity and the endgame as the goal of every plan."
+
+# -------------------------------------------------------------------------------------------------
+# Inherited principles re-estimated on this corpus (same id: the new value replaces the old)
+# -------------------------------------------------------------------------------------------------
+
+# was 22cp 21cp
+principle CAPA-002
+  name     "Rank of the king (1 = back rank), per unit, without queens (bonus)"
+  concept  KingSafety
+  requires Queenless
+  scale    king_rank(us)
+  score    16cp 15cp
+  say      "{Side}: the rank of the king (1 = back rank) ({scale}) without queens ({value} cp)."
+  source   "Rubinstein layer, choice model: z=6.9"
+end
+
+# was 31cp 30cp
+principle CAPA-003
+  name     "Pawn shelter of the king: more than the opponent, in the opening (bonus)"
+  concept  KingSafety
+  when     king_shelter(us) > king_shelter(them)
+  requires Opening
+  score    22cp 20cp
+  say      "{Side} has more the pawn shelter of the king than {Them} in the opening ({value} cp)."
+  source   "Rubinstein layer, choice model: z=4.2"
+end
+
+# was -20cp -19cp
+principle CAPA-004
+  name     "Undeveloped minor pieces, per unit (malus)"
+  concept  MinorPieces
+  scale    undeveloped_minors(us)
+  score    -12cp -11cp
+  say      "{Side}: undeveloped minor pieces ({scale}) ({value} cp)."
+  source   "Rubinstein layer, choice model: z=-4.9"
+end
+
+# was 18cp 18cp
+principle CAPA-008
+  name     "Connected rooks, in the middlegame with queens (bonus)"
+  concept  Rooks
+  when     connected_rooks(us)
+  requires Middlegame
+  score    12cp 11cp
+  say      "{Side} has connected rooks in the middlegame with queens ({value} cp)."
+  source   "Rubinstein layer, choice model: z=4.7"
+end
+
+# was -30cp -29cp
+principle CAPA-009
+  name     "Half-open files: more than the opponent (malus)"
+  concept  Rooks
+  when     semiopen_files(us) > semiopen_files(them)
+  score    -23cp -21cp
+  say      "{Side} has more half-open files than {Them}, which here is no asset ({value} cp)."
+  source   "Rubinstein layer, choice model: z=-6.3"
+end
+
+# was 20cp 19cp
+principle CAPA-011
+  name     "Pawn shelter of the king at least 3, in the middlegame with queens (bonus)"
+  concept  KingSafety
+  when     king_shelter(us) >= 3
+  requires Middlegame
+  score    13cp 12cp
+  say      "{Side}: the pawn shelter of the king at least 3 in the middlegame with queens ({value} cp)."
+  source   "Rubinstein layer, choice model: z=4.1"
+end
+
+# -------------------------------------------------------------------------------------------------
+# Principles introduced by Rubinstein
+# -------------------------------------------------------------------------------------------------
+
+principle RUBI-001
+  name     "Undeveloped minor pieces: more than the opponent, in the opening (malus)"
+  concept  MinorPieces
+  when     undeveloped_minors(us) > undeveloped_minors(them)
+  requires Opening
+  score    -28cp -25cp
+  say      "{Side} has more undeveloped minor pieces than {Them}, which here is no asset in the opening ({value} cp)."
+  source   "Rubinstein layer, choice model: z=-6.5"
+end
+
+principle RUBI-002
+  name     "Rooks on open files: more than the opponent, in rook endgames (malus)"
+  concept  Rooks
+  when     rooks_open_file(us) > rooks_open_file(them)
+  requires RookEndgame
+  score    -27cp -25cp
+  say      "{Side} has more rooks on open files than {Them}, which here is no asset in rook endgames ({value} cp)."
+  source   "Rubinstein layer, choice model: z=-6.1"
+end
+
+principle RUBI-003
+  name     "King's distance from the centre, per unit (malus)"
+  concept  KingSafety
+  scale    king_center_distance(us)
+  score    -13cp -12cp
+  say      "{Side}: the king's distance from the centre ({scale}) ({value} cp)."
+  source   "Rubinstein layer, choice model: z=-5.9"
+end
+
+principle RUBI-004
+  name     "Pawn islands, per unit, with even material (malus)"
+  concept  PawnStructure
+  requires MaterialEven
+  scale    pawn_islands(us)
+  score    -16cp -15cp
+  say      "{Side}: pawn islands ({scale}) with even material ({value} cp)."
+  source   "Rubinstein layer, choice model: z=-5.4"
+end
+
+principle RUBI-005
+  name     "Advanced passed pawns, per unit, in open positions (bonus)"
+  concept  PassedPawns
+  requires OpenPosition
+  scale    advanced_passers(us)
+  score    34cp 31cp
+  say      "{Side}: advanced passed pawns ({scale}) in open positions ({value} cp)."
+  source   "Rubinstein layer, choice model: z=5.7"
+end
+
+principle RUBI-006
+  name     "Castled king, in the opening (bonus)"
+  concept  KingSafety
+  when     castled(us)
+  requires Opening
+  score    29cp 26cp
+  say      "{Side} has a castled king in the opening ({value} cp)."
+  source   "Rubinstein layer, choice model: z=5.2"
+end
+
+principle RUBI-007
+  name     "Doubled rooks: more than the opponent, with even material (bonus)"
+  concept  Rooks
+  when     doubled_rooks(us) > doubled_rooks(them)
+  requires MaterialEven
+  score    22cp 20cp
+  say      "{Side} has more doubled rooks than {Them} with even material ({value} cp)."
+  source   "Rubinstein layer, choice model: z=5.0"
+end
+
+principle RUBI-008
+  name     "Blocked pawns, per unit, with a closed centre (malus)"
+  concept  PawnStructure
+  requires ClosedCenter
+  scale    blocked_pawns(us)
+  score    -8cp -8cp
+  say      "{Side}: blocked pawns ({scale}) with a closed centre ({value} cp)."
+  source   "Rubinstein layer, choice model: z=-4.2"
+end

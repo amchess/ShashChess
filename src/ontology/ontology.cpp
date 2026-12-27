@@ -769,6 +769,11 @@ std::string dir_of(const std::string& f) {
     return k == std::string::npos ? "" : f.substr(0, k + 1);
 }
 
+bool is_absolute(const std::string& f) {
+    return (!f.empty() && (f[0] == '/' || f[0] == '\\'))
+        || (f.size() > 1 && f[1] == ':' && std::isalpha((unsigned char) f[0]));
+}
+
 bool is_base_spec(const std::string& s) {
     std::string l;
     for (char c : trim(s))
@@ -889,15 +894,31 @@ struct Loader {
     bool load(const std::string& file, const std::string& from, int depth) {
         if (depth > 16)
             return info("'extends' chain too deep at " + file), false;
-        std::string path = file;
-        std::ifstream in(path);
-        if (!in && !from.empty())
+        // A parent school is looked for next to the file that extends it, then as given
+        // (relative to the current folder): a file with the same name elsewhere never wins
+        std::vector<std::string> tried;
+        if (!from.empty() && !is_absolute(file) && !dir_of(from).empty())
+            tried.push_back(dir_of(from) + file);
+        tried.push_back(file);
+        std::string   path;
+        std::ifstream in;
+        for (const auto& t : tried)
         {
-            path = dir_of(from) + file;
-            in.open(path);
+            in.clear();
+            in.open(t);
+            if (in.is_open())
+            {
+                path = t;
+                break;
+            }
         }
-        if (!in)
-            return info("unable to open " + file), false;
+        if (!in.is_open())
+        {
+            std::string where;
+            for (const auto& t : tried)
+                where += (where.empty() ? "" : ", ") + t;
+            return info("unable to open " + file + " (looked for " + where + ")"), false;
+        }
         if (!visiting.insert(path).second)
             return info("'extends' cycle at " + path), false;
         CompilingFacts = &s.facts;  // the derived facts of this school, as they are defined

@@ -1,0 +1,517 @@
+# =================================================================================================
+# META-CUBAN SCHOOL - layer 4/4: Karpov (1966-2022)
+#
+# The meta-Cuban player: Karpov's prophylaxis, space and restriction on top of the whole school.
+# Extracted from the master's games (meta-Cuban database: Capablanca, Rubinstein, Smyslov, Karpov)
+# by a choice model: for each quiescent position with the master to move, every legal move is
+# played and resolved (quiescence search on Alexander's classical evaluation); the principles are
+# the conditions that make the master prefer a move AT EQUAL ENGINE EVALUATION, with their value in
+# cp (robust z >= 3.0, clustered by game). The layers are cumulative: this one is estimated on the
+# games of Capablanca, Rubinstein, Smyslov, Karpov. Method and validation: Meta-Cuban school - principles (document).
+#
+# Hold-out games (never seen by the model), all legal moves: the engine alone matches the master's
+# move 23.2% of the time, with this school 24.4%; log-likelihood -2.721 -> -2.645.
+# =================================================================================================
+
+school      "Meta-Cuban: Karpov"
+extends     "Smyslov.ont"
+author      "Data-driven extraction from the meta-Cuban database (6017 games, 51142 decisions)"
+description "The meta-Cuban player: Karpov's prophylaxis, space and restriction on top of the whole school."
+
+# Relations found in the data: a context amplifies or dampens a chess concept
+relation ClosedCenter dampens Space
+relation Endgame dampens Space
+relation MinorEndgame dampens KingSafety
+
+# Inherited principles that this corpus no longer confirms
+disable SMYS-001
+disable SMYS-014
+disable SMYS-015
+disable SMYS-017
+disable SMYS-019
+
+# -------------------------------------------------------------------------------------------------
+# Inherited principles re-estimated on this corpus (same id: the new value replaces the old)
+# -------------------------------------------------------------------------------------------------
+
+# was 12cp 10cp
+principle CAPA-002
+  name     "Rank of the king (1 = back rank), per unit, without queens (bonus)"
+  concept  KingSafety
+  requires Queenless
+  scale    king_rank(us)
+  score    5cp 5cp
+  say      "{Side}: the rank of the king (1 = back rank) ({scale}) without queens ({value} cp)."
+  source   "Karpov layer, choice model: z=4.2; by master (cp): Capa +15, Rubi +13, Smys +4, Karp +2"
+end
+
+# was 12cp 11cp
+principle CAPA-003
+  name     "Pawn shelter of the king: more than the opponent, in the opening (bonus)"
+  concept  KingSafety
+  when     king_shelter(us) > king_shelter(them)
+  requires Opening
+  score    8cp 7cp
+  say      "{Side} has more the pawn shelter of the king than {Them} in the opening ({value} cp)."
+  source   "Karpov layer, choice model: z=3.3; by master (cp): Capa +25, Rubi +18, Smys +3, Karp +4"
+end
+
+# was 22cp 20cp
+principle CAPA-006
+  name     "Rooks on open files, per unit, with even material (bonus)"
+  concept  Rooks
+  requires MaterialEven
+  scale    rooks_open_file(us)
+  score    16cp 15cp
+  say      "{Side}: rooks on open files ({scale}) with even material ({value} cp)."
+  source   "Karpov layer, choice model: z=11.0; by master (cp): Capa +20, Rubi +21, Smys +17, Karp +12"
+end
+
+# was -20cp -18cp
+principle RUBI-002
+  name     "Rooks on open files: more than the opponent, in rook endgames (malus)"
+  concept  Rooks
+  when     rooks_open_file(us) > rooks_open_file(them)
+  requires RookEndgame
+  score    -12cp -12cp
+  say      "{Side} has more rooks on open files than {Them}, which here is no asset in rook endgames ({value} cp)."
+  source   "Karpov layer, choice model: z=-6.1; by master (cp): Capa -13, Rubi -25, Smys -12, Karp -9"
+end
+
+# was -14cp -13cp
+principle RUBI-004
+  name     "Pawn islands, per unit, with even material (malus)"
+  concept  PawnStructure
+  requires MaterialEven
+  scale    pawn_islands(us)
+  score    -9cp -8cp
+  say      "{Side}: pawn islands ({scale}) with even material ({value} cp)."
+  source   "Karpov layer, choice model: z=-7.0; by master (cp): Capa -11, Rubi -15, Smys -13, Karp -4"
+end
+
+# was 25cp 22cp
+principle RUBI-005
+  name     "Advanced passed pawns, per unit, in open positions (bonus)"
+  concept  PassedPawns
+  requires OpenPosition
+  scale    advanced_passers(us)
+  score    14cp 13cp
+  say      "{Side}: advanced passed pawns ({scale}) in open positions ({value} cp)."
+  source   "Karpov layer, choice model: z=5.7; by master (cp): Capa +28, Rubi +29, Smys +14, Karp +9"
+end
+
+# was 52cp 47cp
+principle SMYS-008
+  name     "Right to castle, with even material (bonus)"
+  concept  KingSafety
+  when     can_castle(us)
+  requires MaterialEven
+  score    36cp 34cp
+  say      "{Side} has the right to castle with even material ({value} cp)."
+  source   "Karpov layer, choice model: z=9.6; by master (cp): Capa +71, Rubi +40, Smys +46, Karp +24"
+end
+
+# was 48cp 44cp
+principle SMYS-010
+  name     "Castled king, in the middlegame with queens (bonus)"
+  concept  KingSafety
+  when     castled(us)
+  requires Middlegame
+  score    35cp 33cp
+  say      "{Side} has a castled king in the middlegame with queens ({value} cp)."
+  source   "Karpov layer, choice model: z=9.7; by master (cp): Capa +39, Rubi +59, Smys +44, Karp +26"
+end
+
+# was 10cp 9cp
+principle SMYS-018
+  name     "Connected rooks: more than the opponent, in the opening (bonus)"
+  concept  Rooks
+  when     connected_rooks(us) > connected_rooks(them)
+  requires Opening
+  score    6cp 6cp
+  say      "{Side} has more connected rooks than {Them} in the opening ({value} cp)."
+  source   "Karpov layer, choice model: z=3.0; by master (cp): Capa +14, Rubi +17, Smys +6, Karp +3"
+end
+
+# was -38cp -35cp
+principle SMYS-022
+  name     "Pawns at least 7, when behind in material (malus)"
+  concept  Material
+  when     pawns(us) >= 7
+  requires MaterialBehind
+  score    -22cp -20cp
+  say      "{Side}: pawns at least 7, a liability when behind in material ({value} cp)."
+  source   "Karpov layer, choice model: z=-2.9; by master (cp): Capa -40, Rubi -67, Smys -27, Karp -8"
+end
+
+# was 10cp 10cp
+principle SMYS-024
+  name     "Bishops on the long diagonals, per unit, in the opening (bonus)"
+  concept  Bishops
+  requires Opening
+  scale    long_diagonal_bishops(us)
+  score    14cp 13cp
+  say      "{Side}: bishops on the long diagonals ({scale}) in the opening ({value} cp)."
+  source   "Karpov layer, choice model: z=6.2; by master (cp): Capa +28, Rubi +18, Smys +10, Karp +14"
+end
+
+# -------------------------------------------------------------------------------------------------
+# Principles introduced by Karpov
+# -------------------------------------------------------------------------------------------------
+
+principle KARP-001
+  name     "Mobility of the pieces, per unit, in the opening (bonus)"
+  concept  Mobility
+  requires Opening
+  scale    mobility(us)
+  score    2cp 2cp
+  say      "{Side}: the mobility of the pieces ({scale}) in the opening ({value} cp)."
+  source   "Karpov layer, choice model: z=5.9; by master (cp): Capa +2, Rubi +4, Smys +1, Karp +2"
+end
+
+principle KARP-002
+  name     "Advance of the passed pawn: more than the opponent, in the endgame (bonus)"
+  concept  PassedPawns
+  when     passer_rank(us) > passer_rank(them)
+  requires Endgame
+  score    19cp 18cp
+  say      "{Side} has more the advance of the passed pawn than {Them} in the endgame ({value} cp)."
+  source   "Karpov layer, choice model: z=7.1; by master (cp): Capa +6, Rubi +44, Smys +14, Karp +18"
+end
+
+principle KARP-003
+  name     "Rank of the king (1 = back rank) at least 2, in the endgame (bonus)"
+  concept  KingSafety
+  when     king_rank(us) >= 2
+  requires Endgame
+  score    13cp 12cp
+  say      "{Side}: the rank of the king (1 = back rank) at least 2 in the endgame ({value} cp)."
+  source   "Karpov layer, choice model: z=6.9; by master (cp): Capa +11, Rubi +10, Smys +7, Karp +17"
+end
+
+principle KARP-004
+  name     "Blocked pawns on the colour of the own bishop, per unit, in the opening (malus)"
+  concept  Bishops
+  requires Opening
+  scale    blocked_pawns_on_bishop_color(us)
+  score    -12cp -11cp
+  say      "{Side}: blocked pawns on the colour of the own bishop ({scale}) in the opening ({value} cp)."
+  source   "Karpov layer, choice model: z=-5.1; by master (cp): Capa -15, Rubi -10, Smys -9, Karp -12"
+end
+
+principle KARP-005
+  name     "Control of the centre: more than the opponent, in the opening (bonus)"
+  concept  Space
+  when     center_control(us) > center_control(them)
+  requires Opening
+  score    4cp 4cp
+  say      "{Side} has more control of the centre than {Them} in the opening ({value} cp)."
+  source   "Karpov layer, choice model: z=4.1; by master (cp): Capa -3, Rubi +7, Smys +4, Karp +5"
+end
+
+principle KARP-006
+  name     "Control of the centre, per unit, with a closed centre (malus)"
+  concept  Space
+  requires ClosedCenter
+  scale    center_control(us)
+  score    -2cp -2cp
+  say      "{Side}: control of the centre ({scale}) with a closed centre ({value} cp)."
+  source   "Karpov layer, choice model: z=-5.3; by master (cp): Capa -4, Rubi -1, Smys -2, Karp -2"
+end
+
+principle KARP-007
+  name     "Knights on the rim, per unit, in open positions (malus)"
+  concept  Knights
+  requires OpenPosition
+  scale    knights_on_rim(us)
+  score    -10cp -9cp
+  say      "{Side}: knights on the rim ({scale}) in open positions ({value} cp)."
+  source   "Karpov layer, choice model: z=-3.9; by master (cp): Capa -19, Rubi -15, Smys -6, Karp -10"
+end
+
+principle KARP-008
+  name     "Kingside pawn majority, in the endgame (bonus)"
+  concept  PawnStructure
+  when     kingside_majority(us)
+  requires Endgame
+  score    13cp 13cp
+  say      "{Side} has a kingside pawn majority in the endgame ({value} cp)."
+  source   "Karpov layer, choice model: z=5.5; by master (cp): Capa +20, Rubi +3, Smys +10, Karp +16"
+end
+
+principle KARP-009
+  name     "Blocked pawns on the colour of the own bishop: more than the opponent, in open positions (malus)"
+  concept  Bishops
+  when     blocked_pawns_on_bishop_color(us) > blocked_pawns_on_bishop_color(them)
+  requires OpenPosition
+  score    -6cp -6cp
+  say      "{Side} has more blocked pawns on the colour of the own bishop than {Them}, which here is no asset in open positions ({value} cp)."
+  source   "Karpov layer, choice model: z=-3.9; by master (cp): Capa +3, Rubi -8, Smys -3, Karp -9"
+end
+
+principle KARP-010
+  name     "Space at least 10 (malus)"
+  concept  Space
+  when     space(us) >= 10
+  score    -6cp -6cp
+  say      "{Side}: space at least 10, a liability ({value} cp)."
+  source   "Karpov layer, choice model: z=-4.1; by master (cp): Capa -9, Rubi -8, Smys -2, Karp -8"
+end
+
+principle KARP-011
+  name     "Control of the centre, per unit, in the endgame (malus)"
+  concept  Space
+  requires Endgame
+  scale    center_control(us)
+  score    -2cp -2cp
+  say      "{Side}: control of the centre ({scale}) in the endgame ({value} cp)."
+  source   "Karpov layer, choice model: z=-4.7; by master (cp): Capa -2, Rubi +1, Smys -1, Karp -2"
+end
+
+principle KARP-012
+  name     "Centralised knights: more than the opponent, when behind in material (bonus)"
+  concept  Knights
+  when     central_knights(us) > central_knights(them)
+  requires MaterialBehind
+  score    22cp 20cp
+  say      "{Side} has more centralised knights than {Them} when behind in material ({value} cp)."
+  source   "Karpov layer, choice model: z=4.7; by master (cp): Capa +1, Rubi +1, Smys +26, Karp +24"
+end
+
+principle KARP-013
+  name     "Knights at least 2, when behind in material (malus)"
+  concept  Knights
+  when     knights(us) >= 2
+  requires MaterialBehind
+  score    -35cp -33cp
+  say      "{Side}: knights at least 2, a liability when behind in material ({value} cp)."
+  source   "Karpov layer, choice model: z=-3.9; by master (cp): Capa -46, Rubi -43, Smys -15, Karp -41"
+end
+
+principle KARP-014
+  name     "King's distance from the centre: more than the opponent, with opposite-coloured bishops (malus)"
+  concept  KingSafety
+  when     king_center_distance(us) > king_center_distance(them)
+  requires OppositeBishops
+  score    -13cp -12cp
+  say      "{Side} has more the king's distance from the centre than {Them}, which here is no asset with opposite-coloured bishops ({value} cp)."
+  source   "Karpov layer, choice model: z=-4.2; by master (cp): Capa -16, Rubi -28, Smys -13, Karp -9"
+end
+
+principle KARP-015
+  name     "Bishops on the long diagonals, per unit, with a closed centre (malus)"
+  concept  Bishops
+  requires ClosedCenter
+  scale    long_diagonal_bishops(us)
+  score    -7cp -6cp
+  say      "{Side}: bishops on the long diagonals ({scale}) with a closed centre ({value} cp)."
+  source   "Karpov layer, choice model: z=-3.1; by master (cp): Capa -3, Rubi -12, Smys -9, Karp -5"
+end
+
+principle KARP-016
+  name     "Pawns at least 8, in the opening (bonus)"
+  concept  Material
+  when     pawns(us) >= 8
+  requires Opening
+  score    23cp 22cp
+  say      "{Side}: pawns at least 8 in the opening ({value} cp)."
+  source   "Karpov layer, choice model: z=3.5; by master (cp): Capa +32, Rubi +36, Smys +9, Karp +29"
+end
+
+principle KARP-017
+  name     "Queenside pawn majority, in minor-piece endgames (bonus)"
+  concept  PawnStructure
+  when     queenside_majority(us)
+  requires MinorEndgame
+  score    26cp 24cp
+  say      "{Side} has a queenside pawn majority in minor-piece endgames ({value} cp)."
+  source   "Karpov layer, choice model: z=4.7; by master (cp): Capa +10, Rubi +18, Smys +30, Karp +25"
+end
+
+principle KARP-018
+  name     "Pawns on the colour of the own bishop at least 4, with even material (malus)"
+  concept  Bishops
+  when     pawns_on_bishop_color(us) >= 4
+  requires MaterialEven
+  score    -6cp -5cp
+  say      "{Side}: pawns on the colour of the own bishop at least 4, a liability with even material ({value} cp)."
+  source   "Karpov layer, choice model: z=-3.9; by master (cp): Capa -8, Rubi -1, Smys -1, Karp -9"
+end
+
+principle KARP-019
+  name     "Mobility of the pieces, per unit, in rook endgames (malus)"
+  concept  Mobility
+  requires RookEndgame
+  scale    mobility(us)
+  score    -1cp -1cp
+  say      "{Side}: the mobility of the pieces ({scale}) in rook endgames ({value} cp)."
+  source   "Karpov layer, choice model: z=-4.3; by master (cp): Capa -2, Rubi -0, Smys -1, Karp -2"
+end
+
+principle KARP-020
+  name     "Attacks on the enemy king ring, per unit, without queens (malus)"
+  concept  KingSafety
+  requires Queenless
+  scale    king_ring_attacks(us)
+  score    -5cp -5cp
+  say      "{Side}: attacks on the enemy king ring ({scale}) without queens ({value} cp)."
+  source   "Karpov layer, choice model: z=-9.3; by master (cp): Capa -1, Rubi -7, Smys -6, Karp -5"
+end
+
+principle KARP-021
+  name     "Attacks on the enemy king ring, per unit, in the middlegame with queens (malus)"
+  concept  KingSafety
+  requires Middlegame
+  scale    king_ring_attacks(us)
+  score    -4cp -4cp
+  say      "{Side}: attacks on the enemy king ring ({scale}) in the middlegame with queens ({value} cp)."
+  source   "Karpov layer, choice model: z=-8.7; by master (cp): Capa -5, Rubi -2, Smys -3, Karp -5"
+end
+
+principle KARP-022
+  name     "Rooks on open files, per unit, in the middlegame with queens (bonus)"
+  concept  Rooks
+  requires Middlegame
+  scale    rooks_open_file(us)
+  score    8cp 7cp
+  say      "{Side}: rooks on open files ({scale}) in the middlegame with queens ({value} cp)."
+  source   "Karpov layer, choice model: z=4.3; by master (cp): Capa +9, Rubi +14, Smys +3, Karp +10"
+end
+
+principle KARP-023
+  name     "Attacks on the enemy king ring: more than the opponent, with opposite-coloured bishops (bonus)"
+  concept  KingSafety
+  when     king_ring_attacks(us) > king_ring_attacks(them)
+  requires OppositeBishops
+  score    6cp 5cp
+  say      "{Side} has more attacks on the enemy king ring than {Them} with opposite-coloured bishops ({value} cp)."
+  source   "Karpov layer, choice model: z=3.3; by master (cp): Capa +5, Rubi +1, Smys +7, Karp +6"
+end
+
+principle KARP-024
+  name     "King's distance from the enemy passer, per unit, without queens (malus)"
+  concept  PassedPawns
+  requires Queenless
+  scale    king_enemy_passer_distance(us)
+  score    -4cp -3cp
+  say      "{Side}: the king's distance from the enemy passer ({scale}) without queens ({value} cp)."
+  source   "Karpov layer, choice model: z=-5.6; by master (cp): Capa -1, Rubi -9, Smys -3, Karp -3"
+end
+
+principle KARP-025
+  name     "Centralised knights, per unit, in rook endgames (bonus)"
+  concept  Knights
+  requires RookEndgame
+  scale    central_knights(us)
+  score    11cp 11cp
+  say      "{Side}: centralised knights ({scale}) in rook endgames ({value} cp)."
+  source   "Karpov layer, choice model: z=3.3; by master (cp): Capa +20, Rubi +7, Smys +11, Karp +10"
+end
+
+principle KARP-026
+  name     "Pawn shelter of the king, per unit (bonus)"
+  concept  KingSafety
+  scale    king_shelter(us)
+  score    5cp 4cp
+  say      "{Side}: the pawn shelter of the king ({scale}) ({value} cp)."
+  source   "Karpov layer, choice model: z=5.9; by master (cp): Capa +3, Rubi +5, Smys +3, Karp +6"
+end
+
+principle KARP-027
+  name     "Pawn shelter of the king: more than the opponent, with a closed centre (malus)"
+  concept  KingSafety
+  when     king_shelter(us) > king_shelter(them)
+  requires ClosedCenter
+  score    -6cp -5cp
+  say      "{Side} has more the pawn shelter of the king than {Them}, which here is no asset with a closed centre ({value} cp)."
+  source   "Karpov layer, choice model: z=-3.8; by master (cp): Capa +1, Rubi -7, Smys -3, Karp -8"
+end
+
+principle KARP-028
+  name     "Pawn shelter of the king, per unit, in minor-piece endgames (malus)"
+  concept  KingSafety
+  requires MinorEndgame
+  scale    king_shelter(us)
+  score    -7cp -7cp
+  say      "{Side}: the pawn shelter of the king ({scale}) in minor-piece endgames ({value} cp)."
+  source   "Karpov layer, choice model: z=-3.9; by master (cp): Capa -6, Rubi -7, Smys -7, Karp -7"
+end
+
+principle KARP-029
+  name     "Advance of the passed pawn, per unit, when behind in material (bonus)"
+  concept  PassedPawns
+  requires MaterialBehind
+  scale    passer_rank(us)
+  score    5cp 5cp
+  say      "{Side}: the advance of the passed pawn ({scale}) when behind in material ({value} cp)."
+  source   "Karpov layer, choice model: z=4.5; by master (cp): Capa +14, Rubi +4, Smys +3, Karp +5"
+end
+
+principle KARP-030
+  name     "Rank of the king (1 = back rank) at least 4, when behind in material (malus)"
+  concept  KingSafety
+  when     king_rank(us) >= 4
+  requires MaterialBehind
+  score    -23cp -21cp
+  say      "{Side}: the rank of the king (1 = back rank) at least 4, a liability when behind in material ({value} cp)."
+  source   "Karpov layer, choice model: z=-3.5; by master (cp): Capa -57, Rubi -17, Smys -18, Karp -22"
+end
+
+principle KARP-031
+  name     "Queenside pawns: more than the opponent, in the middlegame with queens (malus)"
+  concept  PawnStructure
+  when     pawns_queenside(us) > pawns_queenside(them)
+  requires Middlegame
+  score    -7cp -7cp
+  say      "{Side} has more queenside pawns than {Them}, which here is no asset in the middlegame with queens ({value} cp)."
+  source   "Karpov layer, choice model: z=-4.2; by master (cp): Capa -0, Rubi -7, Smys -3, Karp -11"
+end
+
+principle KARP-032
+  name     "Protected passed pawns, per unit, with even material (bonus)"
+  concept  PassedPawns
+  requires MaterialEven
+  scale    protected_passers(us)
+  score    9cp 8cp
+  say      "{Side}: protected passed pawns ({scale}) with even material ({value} cp)."
+  source   "Karpov layer, choice model: z=3.3; by master (cp): Capa +6, Rubi +15, Smys +10, Karp +7"
+end
+
+principle KARP-033
+  name     "Bishops on outposts, per unit, when ahead in material (bonus)"
+  concept  Bishops
+  requires MaterialAhead
+  scale    bishop_outposts(us)
+  score    19cp 18cp
+  say      "{Side}: bishops on outposts ({scale}) when ahead in material ({value} cp)."
+  source   "Karpov layer, choice model: z=3.3; by master (cp): Capa +14, Rubi -6, Smys +15, Karp +26"
+end
+
+principle KARP-034
+  name     "Pawns in the centre at least 2 (bonus)"
+  concept  PawnStructure
+  when     pawn_center(us) >= 2
+  score    9cp 9cp
+  say      "{Side}: pawns in the centre at least 2 ({value} cp)."
+  source   "Karpov layer, choice model: z=3.7; by master (cp): Capa +2, Rubi -5, Smys +4, Karp +15"
+end
+
+principle KARP-035
+  name     "Connected rooks, with opposite-coloured bishops (malus)"
+  concept  Rooks
+  when     connected_rooks(us)
+  requires OppositeBishops
+  score    -12cp -12cp
+  say      "{Side} suffers connected rooks with opposite-coloured bishops ({value} cp)."
+  source   "Karpov layer, choice model: z=-3.3; by master (cp): Capa -15, Rubi -20, Smys -15, Karp -8"
+end
+
+principle KARP-036
+  name     "Rooks on half-open files, per unit, when ahead in material (bonus)"
+  concept  Rooks
+  requires MaterialAhead
+  scale    rooks_semiopen_file(us)
+  score    11cp 10cp
+  say      "{Side}: rooks on half-open files ({scale}) when ahead in material ({value} cp)."
+  source   "Karpov layer, choice model: z=3.0; by master (cp): Capa +6, Rubi +29, Smys +11, Karp +7"
+end

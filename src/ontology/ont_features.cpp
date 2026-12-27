@@ -326,6 +326,25 @@ int f_majority_spoiled(const EvalContext& x, Color us, Bitboard* w) {
     }
     return ret(r, w);
 }
+// Hanging pawns (Lexy Ortega, lesson 4: Capablanca's template): the own c+d or d+e pawns, alone on
+// their files, with no own pawn on the neighbouring files and no enemy pawn on the two files,
+// beyond the own 2nd rank, side by side or one step apart (c4/d4, or c3/d4 before c3-c4)
+int f_hanging_pawns(const EvalContext& x, Color us, Bitboard* w) {
+    const Bitboard own = x.pos.pieces(us, PAWN), theirs = x.pos.pieces(~us, PAWN);
+    Bitboard       r   = 0;
+    for (File f : {FILE_C, FILE_D})
+    {
+        const Bitboard a = own & file_bb(f), b = own & file_bb(File(f + 1));
+        if (popcount(a) != 1 || popcount(b) != 1
+            || (own & (file_bb(File(f - 1)) | file_bb(File(f + 2))))
+            || (theirs & (file_bb(f) | file_bb(File(f + 1)))))
+            continue;
+        const int ra = relative_rank(us, lsb(a)), rb = relative_rank(us, lsb(b));
+        if (ra >= RANK_3 && rb >= RANK_3 && ra - rb <= 1 && rb - ra <= 1)
+            r |= a | b;
+    }
+    return ret(r, w);
+}
 #undef SPAN
 
 // ---- pieces --------------------------------------------------------------------------------------
@@ -590,6 +609,8 @@ const std::vector<FeatureInfo> Vocabulary = {
    FeatureType::Count, 0, 8, "KingSafety"},
   {"majority_spoiled", true, f_majority_spoiled, "enemy flank majority with a blocked, doubled or isolated pawn (its pawns)",
    FeatureType::Count, 0, 4, "PawnStructure"},
+  {"hanging_pawns", true, f_hanging_pawns, "own c+d or d+e pawns alone on half-open files, no own neighbours, side by side or one step apart (its pawns)",
+   FeatureType::Count, 0, 4, "PawnStructure"},
   // pieces
   {"semiopen_files", true, f_semiopen_files, "files without own pawns",
    FeatureType::Count, 0, 8, "Rooks"},
@@ -664,11 +685,11 @@ const char* const Colourable[] = {
   "doubled_pawns", "passed_pawns", "advanced_passers", "protected_passers", "blocked_pawns",
   "central_pawns", "pawn_center", "pawns_queenside", "pawns_kingside", "pawns_on_bishop_color",
   "blocked_pawns_on_bishop_color", "holes", "colour_holes", "colour_control", "pieces_on_colour",
-  "fianchetto", "king_colour_holes", "majority_spoiled", "rooks_open_file", "rooks_semiopen_file",
-  "rooks_on_seventh", "knight_outposts", "bishop_outposts", "outpost_squares", "central_knights",
-  "knights_on_rim", "long_diagonal_bishops", "undeveloped_minors", "king_shelter",
-  "king_ring_attacks", "king_ring_attackers", "mobility", "enemy_camp_control", "space",
-  "attacked_pieces", "hanging", "pinned"};
+  "fianchetto", "king_colour_holes", "majority_spoiled", "hanging_pawns", "rooks_open_file",
+  "rooks_semiopen_file", "rooks_on_seventh", "knight_outposts", "bishop_outposts",
+  "outpost_squares", "central_knights", "knights_on_rim", "long_diagonal_bishops",
+  "undeveloped_minors", "king_shelter", "king_ring_attacks", "king_ring_attackers", "mobility",
+  "enemy_camp_control", "space", "attacked_pieces", "hanging", "pinned"};
 
 const std::vector<FeatureInfo>& features() {
     static const std::vector<FeatureInfo> v = [] {
