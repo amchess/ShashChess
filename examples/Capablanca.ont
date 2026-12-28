@@ -23,9 +23,10 @@ description "Clarity, harmony of the pieces, simplification and endgame techniqu
 verbal_threshold 15
 
 # -------------------------------------------------------------------------------------------------
-# 1. EMPHASIS: weights of the concepts (percent, middlegame endgame). 100 = base engine.
-#    The network outputs are scaled in evaluate(); the chess concepts weigh the principles of their
-#    branch (Pieces -> Knights, Rooks ...).
+# 1. EMPHASIS: how the school weighs the concepts (percent, middlegame endgame; 100 = as the base).
+#    The chess concepts weigh the principles of their branch (Pieces -> Knights, Rooks ...). Like
+#    the whole school, the weights speak only in the trace: the evaluation of the engine (and of
+#    the avatar) does not change.
 # -------------------------------------------------------------------------------------------------
 weight NetPositional = 105 100   # harmony of the pieces: the positional judgement counts a little more
 weight PassedPawns   = 100 115   # the endgame is where advantages are converted
@@ -33,7 +34,8 @@ weight KingSafety    = 95  100   # less attacking romanticism, more positional c
 weight School        = 100 100   # weight of all the principles below
 
 # -------------------------------------------------------------------------------------------------
-# 2. PARAMETERS of evaluate() that the school sees differently (concept Blend)
+# 2. PARAMETERS of evaluate() that the school sees differently (concept Blend): described in the
+#    export and in the trace, not applied
 # -------------------------------------------------------------------------------------------------
 param OptimismWeight = 7000      # base 7675: a little less optimism, more objectivity
 

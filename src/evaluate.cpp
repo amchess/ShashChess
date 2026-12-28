@@ -80,23 +80,10 @@ Value Eval::evaluate_unchecked(const Eval::NNUE::Network&     network,
                                Eval::NNUE::AccumulatorCaches& caches,
                                int                            optimism) {
 
+    // [SC:ontology] The chess school does not enter the evaluation: neither the weights of the
+    // network outputs (concepts NetMaterial and NetPositional) nor its principles. It speaks only
+    // in the trace, because the engine plays according to the avatar.
     auto [psqt, positional] = network.evaluate(pos, accumulators, caches);
-
-    // [SC:ontology] Weights of the network outputs (concepts NetMaterial and NetPositional)
-    if (Ontology::NetWeightsActive)
-    {
-        const int phase = Ontology::game_phase(pos);
-        psqt            = psqt * Ontology::interpolate({Ontology::ConceptWeights[Ontology::W_PSQT][0],
-                                             Ontology::ConceptWeights[Ontology::W_PSQT][1]},
-                                            phase)
-             / 100;
-        positional =
-          positional
-          * Ontology::interpolate({Ontology::ConceptWeights[Ontology::W_POSITIONAL][0],
-                                   Ontology::ConceptWeights[Ontology::W_POSITIONAL][1]},
-                                  phase)
-          / 100;
-    }
 
     Value nnue = psqt + positional;
 
@@ -104,10 +91,6 @@ Value Eval::evaluate_unchecked(const Eval::NNUE::Network&     network,
     int nnueComplexity = std::abs(psqt - positional);
     optimism += optimism * i64(nnueComplexity) / ComplexityOptimism;
     nnue -= nnue * i64(nnueComplexity) / ComplexityDamping;
-
-    // [SC:ontology] Principles of the active chess school (none with the base ontology)
-    if (Ontology::has_principles())
-        nnue += Ontology::school_value(pos);
 
     int material = MaterialPawnWeight * pos.count<PAWN>() + pos.non_pawn_material();
     int v        = nnue + (nnue * i64(material) + optimism * i64(OptimismWeight)) / MaterialDivisor;

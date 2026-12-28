@@ -8,15 +8,20 @@ comunque divisa in due parti.
 | Parte | Dove | Cambia? |
 |---|---|---|
 | **Dettagliata**: la rete NNUE, il codice di `evaluate()`, il codice che *riconosce* i fatti della posizione (avamposto, pedone passato, re arroccato…) | `nnue/`, `evaluate.cpp`, `ontology/ont_features.cpp`, `ontology/ont_context.cpp` | No (si estende solo nel codice) |
-| **Generica**: la *conoscenza* applicata sopra la rete (quanto pesano le due uscite della rete, le costanti della formula di `evaluate()`, i concetti scacchistici, i principi delle scuole) | ontologia (`ontology/`) + file `.ont` | Sì, per scuola |
+| **Generica**: la *conoscenza* applicata sopra la rete (quanto pesano le due uscite della rete, le costanti della formula di `evaluate()`, i concetti scacchistici, i principi delle scuole) | ontologia (`ontology/`) + file `.ont` | Nella lettura di ogni scuola, non nella valutazione |
+
+**Una scuola parla solo nella trace.** I suoi principi, i pesi dei concetti (anche quelli delle
+uscite della rete) e i valori dei parametri descrivono come la scuola legge la posizione: compaiono
+nella sezione THE SCHOOL'S VIEW della trace e nell'export (`ontology`), ma non entrano nella
+valutazione, né in ricerca né nella trace. Il motore valuta e gioca secondo la base e l'avatar.
 
 La parte generica è un'**ontologia** (modello a oggetti):
 
 ```
 Evaluation
  +- Network                       la rete NNUE
- |   +- NetMaterial     (peso)    uscita PSQT ("materiale e posizionamento"), scalata dal peso
- |   +- NetPositional   (peso)    uscita dei layer stack ("giudizio posizionale"), scalata dal peso
+ |   +- NetMaterial     (peso)    uscita PSQT ("materiale e posizionamento")
+ |   +- NetPositional   (peso)    uscita dei layer stack ("giudizio posizionale")
  |   +- PlacementFeatures         famiglia di input HalfKAv2_hm   -- measures -> Pieces
  |   +- RelationFeatures          famiglia di input FullThreats   -- measures -> Threats
  |   +- PawnPairFeatures          famiglia di input PP_3Wide      -- measures -> PawnStructure
@@ -25,19 +30,21 @@ Evaluation
  +- Material, Imbalance, PawnStructure > PassedPawns, Pieces > MinorPieces > Knights, Bishops,
  |  MajorPieces > Rooks, Queens, Mobility, KingSafety, Threats, Space, Winnable
  |                                i concetti scacchistici: gli stessi di Alexander
- +- School              (peso)    <- concetti e principi aggiunti dalle scuole
+ +- School                        <- concetti e principi delle scuole (solo nella trace)
 ```
 
 **Differenze rispetto ad Alexander.**
 * I **concetti scacchistici** sono gli stessi di Alexander, con gli stessi identificatori, così come
   il vocabolario delle feature e il linguaggio dei principi: **un file `.ont` è portabile** tra i due
   motori. In ShashChess questi concetti non hanno un termine della valutazione da pesare: il loro
-  peso agisce sui principi del loro ramo.
+  peso agisce sui principi del loro ramo, cioè sul giudizio della scuola nella trace.
 * I **concetti della rete** sono propri di ShashChess. Il peso di `NetMaterial` e `NetPositional`
-  scala le due uscite della rete in `evaluate()`; le tre famiglie di input hanno il valore che
-  l'Explainer NNUE misura nella trace (attribuzione di Shapley) e servono alla forma verbale.
+  è l'enfasi della scuola sulle due uscite della rete: la trace lo riporta, `evaluate()` non lo
+  applica. Le tre famiglie di input hanno il valore che l'Explainer NNUE misura nella trace
+  (attribuzione di Shapley) e servono alla forma verbale.
 * I **parametri** sono le costanti della formula di `evaluate()` (concetto `Blend`), con un
-  intervallo di validità (per esempio nessun divisore nullo).
+  intervallo di validità (per esempio nessun divisore nullo). Una scuola li descrive (export e
+  trace), non li cambia.
 * Un parametro dell'altro motore (per esempio `RookOnOpenFile` di Alexander) viene segnalato e
   ignorato; tutto il resto della scuola si carica.
 * I punteggi dei principi conviene scriverli in `cp` (suffisso `cp`): le unità interne dei due
@@ -71,16 +78,17 @@ non è una sottoclasse C++ ma un oggetto, e una scuola si aggiunge senza ricompi
 
 Ogni scuola parte da una **copia nuova** dell'ontologia base (anche senza `extends`, che è
 implicito) e vi applica, nell'ordine, gli strati della sua catena. L'oggetto della base non viene mai
-modificato: tornando a `base` i parametri riprendono i valori originali.
+modificato, e la valutazione resta quella della base con qualunque scuola.
 
 | Una scuola può | Una scuola non può |
 |---|---|
 | aggiungere concetti, relazioni, principi, fatti derivati | togliere concetti della base |
-| specializzare pesi, valori dei parametri, forme verbali dei concetti base | togliere relazioni della base (`unrelate` è rifiutato) |
+| specializzare pesi, valori dei parametri, forme verbali dei concetti base (pesi e parametri come descrizione: non cambiano la valutazione) | togliere relazioni della base (`unrelate` è rifiutato) |
 | togliere o ridefinire ciò che ha aggiunto lei o una scuola da cui deriva (`disable`, `unrelate`, stesso id), salvo i fatti derivati | cambiare la tassonomia (`parent`) dei concetti base |
 
 Al caricamento un `info string` riassume: concetti, relazioni e parametri della base conservati;
-concetti, relazioni e principi aggiunti; pesi, parametri e forme verbali specializzati.
+concetti, relazioni e principi aggiunti; pesi, parametri e forme verbali specializzati. Un secondo
+`info string` ricorda che la scuola parla solo nella trace.
 
 L'ontologia base contiene già alcune relazioni: `Space favours Mobility`, `Mobility favours Threats`,
 `Threats opposes KingSafety`, `PassedPawns part_of PawnStructure` e le tre relazioni `measures` che
@@ -88,7 +96,7 @@ legano le famiglie di input della rete ai concetti scacchistici.
 
 L'**ontologia base** è il motore originale: nessun principio, tutti i pesi al 100%, tutti i
 parametri ai valori originali: `evaluate()` esegue esattamente le operazioni del motore senza
-patch (stesse costanti, pesi e principi spenti), quindi la ricerca e la bench non cambiano.
+patch, con qualunque scuola, quindi la ricerca e la bench non cambiano.
 
 ## 2. Uso
 
@@ -109,8 +117,10 @@ patch (stesse costanti, pesi e principi spenti), quindi la ricerca e la bench no
   blocco `=== CHESS SCHOOL ===` con la tabella dei principi e il loro esito. La forma verbale dei
   concetti della rete usa le due uscite della rete e l'attribuzione alle tre famiglie di input.
 
-La correzione della scuola si somma all'uscita della rete prima della formula di `evaluate()`
-(materiale, ottimismo, regola delle 50 mosse), quindi la scuola cambia anche il gioco del motore.
+Il motore gioca secondo l'**Avatar**: la scuola non cambia la sua valutazione, né con i principi
+né con i pesi o i parametri. I pesi di una scuola sono la sua enfasi, che la sezione THE SCHOOL'S
+VIEW riporta (EMPHASIS); i suoi parametri compaiono nell'export (`ontology`) e nei dettagli tecnici
+della trace.
 
 ## 3. Formato del file `.ont`
 
@@ -136,9 +146,9 @@ mai il suo posto. Se non si trova, il messaggio dice dove è stato cercato.
 weight NetPositional = 105 100   # percento mg eg (un solo numero: mg = eg); 0..400
 weight Pieces        = 105       # vale per Pieces e tutti i suoi figli (prodotto lungo il ramo)
 ```
-Il peso di `NetMaterial` / `NetPositional` (e dei loro antenati `Network`, `Evaluation`) scala
-l'uscita corrispondente della rete, interpolato tra mediogioco e finale; il peso degli altri
-concetti agisce sui principi del loro ramo; `School` pesa l'intero contributo dei principi.
+I pesi sono l'enfasi della scuola: la sezione THE SCHOOL'S VIEW li riporta, la valutazione non li
+applica. Il peso degli altri concetti agisce sui principi del loro ramo, cioè sul giudizio della
+scuola; `School` pesa l'intero giudizio dei principi.
 
 ### Parametri della formula di `evaluate()`
 ```
@@ -146,7 +156,8 @@ param OptimismWeight = 7000      # base 7675
 param Rule50Divisor  = 250       # base 199; intervallo [100, 100000]
 ```
 I sei parametri, con significato, valori base e intervalli, sono in `examples/base.ont`. Un valore
-fuori intervallo viene rifiutato con un messaggio.
+fuori intervallo viene rifiutato con un messaggio. I valori di una scuola la descrivono (export e
+dettagli tecnici della trace) e non cambiano la formula.
 
 ### Concetti
 ```
@@ -238,15 +249,16 @@ Per ogni lato, un principio è valutato così:
    che non si è applicato;
 3. **eccezione** se `except` è vera;
 4. **scavalcato** se si è applicato un principio che lo sovrascrive (`overrides` o gruppo);
-5. altrimenti **applicato**: aggiunge `score × scale` (se la scala è 0 non conta).
+5. altrimenti **applicato**: vale `score × scale` (se la scala è 0 non conta), il giudizio della
+   scuola che la trace riporta.
 
 L'ordine di valutazione è calcolato al caricamento (prima ciò da cui un principio dipende); i
 principi coinvolti in un ciclo di `requires`/`overrides`/gruppi vengono esclusi con un messaggio.
 Una ridefinizione (stesso id) sostituisce *tutto* il principio, gruppo e priorità compresi.
 Il principio viene valutato **per entrambi i colori** (`us` = lato valutato, `them` = avversario):
-il contributo netto è Bianco − Nero, come per ogni termine della valutazione. Un principio con lo
-stesso id di uno ereditato lo sostituisce. Il punteggio è moltiplicato per i pesi dei concetti del
-suo ramo (escluso `School`, che pesa l'intero termine).
+il giudizio netto della scuola è Bianco − Nero. Un principio con lo stesso id di uno ereditato lo
+sostituisce. Il punteggio è moltiplicato per i pesi dei concetti del suo ramo (escluso `School`,
+che pesa l'intero giudizio).
 
 Segnaposto di `say` per i principi: `{Side}`, `{Them}`, `{value}` (cp del principio per quel
 lato), `{where}`, `{scale}`, `{name}`.
@@ -319,22 +331,20 @@ torna all'ontologia base.
    linguaggio del GM; `source` registra le partite di riferimento.
 4. **Si verifica** con `eval` sulle posizioni delle partite: la sezione THE SCHOOL'S VIEW deve dire
    quello che direbbe il GM; la tabella tecnica mostra valore e case.
-5. **Si tara** il punteggio (match contro la base, o tuning) senza toccare il codice.
+5. **Si tara** il punteggio sulle scelte di mossa dei maestri (come per la scuola meta-cubana),
+   senza toccare il codice: è il giudizio della scuola nella trace, non cambia il gioco del motore.
 
 Per un centinaio di principi conviene un file per scuola con un concetto per capitolo
 (`Development`, `EndgameTechnique`, …) e id stabili (`CAPA-001` … `CAPA-100`).
 
 ## 5. Note tecniche
 
-* Con l'ontologia base il costo è nullo (due test booleani); le costanti della formula sono ora
-  variabili globali.
-* Con una scuola che ha principi, ogni valutazione calcola dalla posizione i fatti delle feature
-  (mappe d'attacco, pedoni passati…: è la parte costosa, assente in Alexander dove vengono dalla
-  valutazione classica) e poi le sole feature usate. Una scuola con soli `holds` non costa nulla
-  in ricerca: gli stati dei concetti si calcolano solo nella trace. Per 100 principi conviene
-  profilare e, se serve, compilare le espressioni in bytecode.
+* La ricerca non calcola i principi: una scuola non costa nulla in velocità, e la bench, la
+  ricerca e le mosse sono identiche con qualunque scuola. Le costanti della formula sono variabili
+  globali.
+* Nella trace i fatti delle feature (mappe d'attacco, pedoni passati…) si calcolano dalla
+  posizione, con le definizioni classiche, e poi le sole feature usate.
 * Cambiare scuola durante una ricerca non è previsto; le scuole caricate restano in memoria, quindi
-  un thread non legge mai memoria liberata. Dopo un cambio di scuola conviene `ucinewgame` (la TT
-  contiene valori dell'altra scuola).
+  un thread non legge mai memoria liberata.
 * La trace semplice (senza `UCI_ShowWDL`) mantiene il formato di Stockfish: niente quiescenza né
-  vista della scuola, ma i valori comprendono pesi e principi della scuola attiva.
+  vista della scuola, e i valori sono quelli del motore.
