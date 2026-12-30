@@ -98,7 +98,7 @@ concept Imbalance parent Evaluation
 end
 
 #   +- PawnStructure
-# indicators: pawns_both_flanks, total_pawns, closed_center, isolated_pawns, doubled_pawns, pawn_islands, blocked_pawns, central_pawns, pawn_center, pawns_queenside, pawns_kingside, queenside_majority, kingside_majority, holes, colour_holes, majority_spoiled, hanging_pawns
+# indicators: pawns_both_flanks, total_pawns, closed_center, isolated_pawns, doubled_pawns, pawn_islands, blocked_pawns, central_pawns, pawn_center, pawns_queenside, pawns_kingside, queenside_majority, kingside_majority, holes, colour_holes, majority_spoiled, hanging_pawns, small_centre
 concept PawnStructure parent Evaluation
   name "Pawn structure"
   doc "Isolated, backward, doubled, connected pawns"
@@ -274,6 +274,7 @@ end
 #   king_colour_holes(side) *      count [0..8]          KingSafety     squares near the king, of a colour without own bishop but with an enemy one, no pawn can guard
 #   majority_spoiled(side) *       count [0..4]          PawnStructure  enemy flank majority with a blocked, doubled or isolated pawn (its pawns)
 #   hanging_pawns(side) *          count [0..4]          PawnStructure  own c+d or d+e pawns alone on half-open files, no own neighbours, side by side or one step apart (its pawns)
+#   small_centre(side)             flag [0..1]           PawnStructure  1 with the own e-pawn on the relative 4th rank alone on the e-file and the enemy d-pawn on the relative 6th rank alone on the d-file (e4 against d6, e5 against d3)
 #   semiopen_files(side)           count [0..8]          Rooks          files without own pawns
 #   rooks_open_file(side) *        count [0..10]         Rooks          rooks on files without pawns
 #   rooks_semiopen_file(side) *    count [0..10]         Rooks          rooks on files with enemy pawns only

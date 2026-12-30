@@ -347,6 +347,18 @@ int f_hanging_pawns(const EvalContext& x, Color us, Bitboard* w) {
 }
 #undef SPAN
 
+// Small centre: the own e-pawn on the relative 4th rank, the only pawn of the e-file, against the
+// enemy d-pawn on the relative 6th rank, the only pawn of the d-file (e4 against d6 for White, e5
+// against d3 for Black). The side with the e-pawn has more space; the other side has the
+// half-open e-file, the breaks (...d5, ...f5) and wants the minor pieces off (its two pawns)
+int f_small_centre(const EvalContext& x, Color us, Bitboard* w) {
+    const Bitboard e = x.pos.pieces(PAWN) & FileEBB, d = x.pos.pieces(PAWN) & FileDBB;
+    const Square   se = relative_square(us, SQ_E4), sd = relative_square(us, SQ_D6);
+    return flag(e == square_bb(se) && d == square_bb(sd) && (x.pos.pieces(us, PAWN) & se)
+                  && (x.pos.pieces(~us, PAWN) & sd),
+                e | d, w);
+}
+
 // ---- pieces --------------------------------------------------------------------------------------
 int f_semiopen_files(const EvalContext& x, Color us, Bitboard*) {
     return popcount(~files_with(x.pos.pieces(us, PAWN)) & Rank1BB);
@@ -611,6 +623,8 @@ const std::vector<FeatureInfo> Vocabulary = {
    FeatureType::Count, 0, 4, "PawnStructure"},
   {"hanging_pawns", true, f_hanging_pawns, "own c+d or d+e pawns alone on half-open files, no own neighbours, side by side or one step apart (its pawns)",
    FeatureType::Count, 0, 4, "PawnStructure"},
+  {"small_centre", true, f_small_centre, "1 with the own e-pawn on the relative 4th rank alone on the e-file and the enemy d-pawn on the relative 6th rank alone on the d-file (e4 against d6, e5 against d3)",
+   FeatureType::Flag, 0, 1, "PawnStructure"},
   // pieces
   {"semiopen_files", true, f_semiopen_files, "files without own pawns",
    FeatureType::Count, 0, 8, "Rooks"},
