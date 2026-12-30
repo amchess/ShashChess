@@ -179,7 +179,7 @@ concept Mobility parent Evaluation
 end
 
 #   +- KingSafety
-# indicators: king_colour_holes, king_center_distance, king_rank, king_shelter, castled, can_castle, king_ring_attacks, king_ring_attackers
+# indicators: king_colour_holes, king_center_distance, king_rank, king_shelter, castled, can_castle, blocked_flank, king_ring_attacks, king_ring_attackers
 concept KingSafety parent Evaluation
   name "King safety"
   doc "Shelter, storm, attackers, safe checks"
@@ -294,6 +294,7 @@ end
 #   king_shelter(side) *           count [0..6]          KingSafety     own pawns in front of the king (2 ranks)
 #   castled(side)                  flag [0..1]           KingSafety     1 with the king on the 1st rank, a-c or g-h files
 #   can_castle(side)               flag [0..1]           KingSafety     1 with castling rights
+#   blocked_flank(side)            flag [0..1]           KingSafety     1 with one flank (a-c or f-h files) of two or more blocked pawn pairs, the other with fewer, and the own king not on it (its blocked pawns)
 #   king_ring_attacks(side) *      count [0..24]         KingSafety     squares of the enemy king ring attacked
 #   king_ring_attackers(side) *    count [0..15]         KingSafety     pieces attacking the enemy king ring
 #   king_passer_distance(side)     distance [0..8]       PassedPawns    distance of the king from the own most advanced passer (8: none)

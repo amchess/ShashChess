@@ -307,7 +307,7 @@ un lato: nel suo `value`, `us` e `them` sono relativi a quel lato. Regole:
 * Funzioni: `min(a,b)`, `max(a,b)`, `abs(a)`, `clamp(x,lo,hi)`, `if(c,a,b)`.
 * `phase` va da 128 (mediogioco pieno) a 0 (finale puro).
 
-Il vocabolario completo (78 feature: materiale, struttura pedonale, pezzi, re, attività, colore,
+Il vocabolario completo (79 feature: materiale, struttura pedonale, pezzi, re, attività, colore,
 minacce) è in fondo a `examples/base.ont` e nel codice `ontology/ont_features.cpp`. Ogni feature ha
 un **tipo** (flag, count, distance, rank, phase, ply, points), un **intervallo**, l'indicazione se è un
 conteggio di case (e quindi accetta il colore) e il **concetto** di

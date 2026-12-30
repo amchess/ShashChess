@@ -359,6 +359,18 @@ int f_small_centre(const EvalContext& x, Color us, Bitboard* w) {
                 e | d, w);
 }
 
+// Blocked flank: one flank (a-c or f-h files) with two or more blocked pawn pairs (an own pawn with
+// an enemy pawn right in front of it) and the other flank with fewer, while the own king is not on
+// it: the flank where the king would be safe and would close the files, freeing the pawns of the
+// other flank (its blocked pawns)
+int f_blocked_flank(const EvalContext& x, Color us, Bitboard* w) {
+    const Bitboard rams = x.pos.pieces(us, PAWN) & down(us, x.pos.pieces(~us, PAWN));
+    const Bitboard qside = FileABB | FileBBB | FileCBB, kside = FileFBB | FileGBB | FileHBB;
+    const int      q = popcount(rams & qside), k = popcount(rams & kside);
+    const Bitboard flank = q >= 2 && k < 2 ? qside : k >= 2 && q < 2 ? kside : 0;
+    return flag(flank && !(flank & x.pos.square<KING>(us)), rams & flank, w);
+}
+
 // ---- pieces --------------------------------------------------------------------------------------
 int f_semiopen_files(const EvalContext& x, Color us, Bitboard*) {
     return popcount(~files_with(x.pos.pieces(us, PAWN)) & Rank1BB);
@@ -664,6 +676,8 @@ const std::vector<FeatureInfo> Vocabulary = {
   {"castled", true, f_castled, "1 with the king on the 1st rank, a-c or g-h files",
    FeatureType::Flag, 0, 1, "KingSafety"},
   {"can_castle", true, f_can_castle, "1 with castling rights",
+   FeatureType::Flag, 0, 1, "KingSafety"},
+  {"blocked_flank", true, f_blocked_flank, "1 with one flank (a-c or f-h files) of two or more blocked pawn pairs, the other with fewer, and the own king not on it (its blocked pawns)",
    FeatureType::Flag, 0, 1, "KingSafety"},
   {"king_ring_attacks", true, f_king_ring_attacks, "squares of the enemy king ring attacked",
    FeatureType::Count, 0, 24, "KingSafety"},
